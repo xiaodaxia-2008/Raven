@@ -14,13 +14,20 @@
 //     Raven, valid until the next call that changes it
 //   - numbers written through a pointer come back as results, after the result of the function
 //
-// 1282 of the 1788 functions of the C API are here, 32 are written by hand (the other files of this
-// folder), and 474 are raw only: call them through the package `raven`, imported as `raw`.
+// 1298 of the 1836 functions of the C API are here, 32 are written by hand (the other files of this
+// folder), and 506 are raw only: call them through the package `raven`, imported as `raw`.
 // Raw only, and why:
 //
-//   a handle that is not known (229):
-//     Rwindow_set_owner Rmenu_add_menu Rchart_set_kind Rchart_get_kind Rchart_set_title Rchart_get_title
-//     Rchart_set_format Rchart_set_color Rchart_set_legend Rchart_clear Rchart_get_hovered Rchart_add_slice
+//   a handle that is not known (256):
+//     Rwindow_set_owner Rlottie_view_load_file Rlottie_view_load_data Rlottie_view_is_loaded
+//     Rlottie_view_get_error Rlottie_view_get_name Rlottie_view_play Rlottie_view_pause Rlottie_view_stop
+//     Rlottie_view_is_playing Rlottie_view_set_autoplay Rlottie_view_set_frame Rlottie_view_get_frame
+//     Rlottie_view_set_progress Rlottie_view_get_progress Rlottie_view_set_loop Rlottie_view_get_loop
+//     Rlottie_view_set_speed Rlottie_view_get_speed Rlottie_view_set_segment Rlottie_view_get_segment
+//     Rlottie_view_get_frame_count Rlottie_view_get_frame_rate Rlottie_view_get_duration
+//     Rlottie_view_get_size Rlottie_view_set_stretch Rlottie_view_set_callback Rlottie_view_render
+//     Rmenu_add_menu Rchart_set_kind Rchart_get_kind Rchart_set_title Rchart_get_title Rchart_set_format
+//     Rchart_set_color Rchart_set_legend Rchart_clear Rchart_get_hovered Rchart_add_slice
 //     Rchart_remove_slice Rchart_get_slice_count Rchart_set_slice_value Rchart_get_slice_value
 //     Rchart_set_slice_label Rchart_get_slice_label Rchart_set_slice_color Rchart_get_total
 //     Rchart_set_selected Rchart_get_selected Rchart_set_hole Rchart_set_center_text
@@ -78,7 +85,7 @@
 //     Rmermaid_view_save_svg Rmermaid_view_to_svg Rtest_click_at Rtest_hover_at Rtest_drag_to Rtest_key
 //     Rtest_type_text Rtest_expect_golden Rtest_dump_tree Rtest_save_tree Rtest_save_png
 //
-//   a callback (121):
+//   a callback (123):
 //     Rset_app_event_callback Rtask_post Rtask_run_async Rparallel_for Raction_set_default_handler
 //     Raction_bind_with_parameters Rset_device_reset_callback Rwindow_set_keyboard_callback
 //     Rwindow_set_back_callback Rwindow_set_close_callback Rwindow_set_resize_callback
@@ -110,6 +117,7 @@
 //     Rtimeline_set_selection_callback Rtimeline_set_activated_callback Rtimeline_set_removed_callback
 //     Rnode_graph_set_connect_callback Rnode_graph_set_linked_callback Rnode_graph_set_unlinked_callback
 //     Rnode_graph_set_moved_callback Rnode_graph_set_selection_callback Rnode_graph_set_removed_callback
+//     Rnode_graph_set_group_changed_callback Rnode_graph_set_group_removed_callback
 //     Rnode_graph_set_activated_callback Rnode_graph_set_context_callback
 //     Rnode_graph_set_canvas_activated_callback Rnode_graph_set_wire_dropped_callback
 //     Rnode_graph_set_pin_clicked_callback Rblock_editor_set_changed_callback
@@ -122,11 +130,11 @@
 //     Rscript_set_log_callback Rscript_set_diagnostic_callback Rlocale_set_changed_callback
 //     Rwidget_set_accessible_action
 //
-//   a handle result that is not known (18):
-//     Rwindow_get_owner Rtheme_get_wallpaper Rtexture_create_from_url_async Rmenu_add_header
-//     Rmenu_bar_add_divider Rtree_table_get_node_icon Rchart_create Rcarousel_create Rmap_view_create
-//     Rsystem_web_view_create Rmedia_player_create Rsound_play Rvideo_view_create Rpdf_document_create
-//     Rrich_text_editor_create Rdiff_view_create Rmermaid_view_create Rtest_find
+//   a handle result that is not known (19):
+//     Rwindow_get_owner Rtheme_get_wallpaper Rtexture_create_from_url_async Rlottie_view_create
+//     Rmenu_add_header Rmenu_bar_add_divider Rtree_table_get_node_icon Rchart_create Rcarousel_create
+//     Rmap_view_create Rsystem_web_view_create Rmedia_player_create Rsound_play Rvideo_view_create
+//     Rpdf_document_create Rrich_text_editor_create Rdiff_view_create Rmermaid_view_create Rtest_find
 //
 //   a parameter of type RPainter* (14):
 //     Rdraw_rect Rdraw_shadow Rdraw_rect_outline Rdraw_circle Rdraw_line Rdraw_curve Rdraw_triangle
@@ -136,6 +144,10 @@
 //     Rclipboard_set_image Rwindow_set_icon Rdrag_set_image Rtexture_create_from_pixels Rtexture_update
 //     Rimage_encode_png Rimage_save_png Rpdf_document_draw_image Rtray_set_icon Rtest_compare_pixels
 //
+//   a parameter of type const void* (8):
+//     Rimage_decode Rimage_decode_info Rimage_decode_frame Rlottie_render Rlottie_get_info
+//     Rfile_register_memory Rfile_write Rshader_create
+//
 //   a parameter of type const RFileDialogDesc* (7):
 //     Rfile_dialog_open Rfile_dialog_save Rfile_dialog_select_folder Rfile_open_async Rfile_save_async
 //     Rfile_export_async Rfile_select_folder_async
@@ -143,9 +155,6 @@
 //   a parameter of type const RActionContext* (6):
 //     Raction_get_sender Raction_get_name Raction_get_argument_count Raction_get_number Raction_get_string
 //     Raction_get_bool
-//
-//   a parameter of type const void* (6):
-//     Rimage_decode Rimage_decode_info Rimage_decode_frame Rfile_register_memory Rfile_write Rshader_create
 //
 //   a parameter of type void* (6):
 //     Rmemory_realloc Rmemory_free Rwindow_set_user_handle Rwidget_set_user_handle
@@ -2358,6 +2367,17 @@ label_set_mermaid :: proc(label: Widget, enabled: bool) {
 
 label_get_mermaid :: proc(label: Widget) -> bool {
 	return raw.Rlabel_get_mermaid(raw.Rid(label)) != 0
+}
+
+// Markdown: shows a floating copy button in the top-right corner
+// of fenced code blocks (on by default; CodeCopy="false" in XML turns it
+// off). Clicking it copies the raw code of the block to the clipboard.
+label_set_code_copy :: proc(label: Widget, enabled: bool) {
+	raw.Rlabel_set_code_copy(raw.Rid(label), (1 if enabled else 0))
+}
+
+label_get_code_copy :: proc(label: Widget) -> bool {
+	return raw.Rlabel_get_code_copy(raw.Rid(label)) != 0
 }
 
 // The text of a Markdown label without its marks, as a reader sees it. Valid until the next call.
@@ -4727,6 +4747,11 @@ text_editor_get_search_flags :: proc(editor: Widget) -> u32 {
 	return raw.Rtext_editor_get_search_flags(raw.Rid(editor))
 }
 
+// Returns: What is wrong with the regular expression searched for (R_SEARCH_REGEX), in English; "" when it is valid. An expression that is not valid finds nothing.
+text_editor_get_search_error :: proc(editor: Widget) -> string {
+	return string(raw.Rtext_editor_get_search_error(raw.Rid(editor)))
+}
+
 // Selects the next match after the selection (or the cursor),
 // going on from the start of the text after its end, and scrolls to it.
 // Returns R_FALSE when the text has no match.
@@ -4761,8 +4786,9 @@ text_editor_select_match :: proc(editor: Widget, index: i32) -> i32 {
 	return raw.Rtext_editor_select_match(raw.Rid(editor), index)
 }
 
-// Replaces the selected match by `replacement`, as one step of
-// the history, then selects the next match. When the selection is not a
+// Replaces the selected match by `replacement` (where $1 is a
+// group of a regular expression: R_SEARCH_REGEX), as one step of the
+// history, then selects the next match. When the selection is not a
 // match, only selects the next one (the user sees what will be replaced).
 // Returns R_TRUE when something was replaced. As with
 // Rtext_editor_insert_text, the changed callback is called.
@@ -5976,6 +6002,62 @@ node_graph_get_input_link :: proc(graph: Widget, input_pin: i32) -> i32 {
 	return raw.Rnode_graph_get_input_link(raw.Rid(graph), input_pin)
 }
 
+// Adds a group: a titled frame behind the nodes, to say what a part
+// of the graph is for. Dragged by its title, it takes along the nodes and
+// the groups that are whole inside it; its corner resizes it. x, y: its
+// top-left corner on the canvas. Returns its number (never that of a
+// node), or 0.
+node_graph_add_group :: proc(graph: Widget, title: string, x: f32, y: f32, width: f32, height: f32) -> i32 {
+	buffer_title: [cstring_buffer_size]u8
+	return raw.Rnode_graph_add_group(raw.Rid(graph), to_cstring(title, &buffer_title), x, y, width, height)
+}
+
+// Removes a group; what it holds stays.
+node_graph_remove_group :: proc(graph: Widget, group: i32) {
+	raw.Rnode_graph_remove_group(raw.Rid(graph), group)
+}
+
+node_graph_get_group_count :: proc(graph: Widget) -> i32 {
+	return raw.Rnode_graph_get_group_count(raw.Rid(graph))
+}
+
+node_graph_get_group :: proc(graph: Widget, index: i32) -> i32 {
+	return raw.Rnode_graph_get_group(raw.Rid(graph), index)
+}
+
+node_graph_set_group_title :: proc(graph: Widget, group: i32, title: string) {
+	buffer_title: [cstring_buffer_size]u8
+	raw.Rnode_graph_set_group_title(raw.Rid(graph), group, to_cstring(title, &buffer_title))
+}
+
+node_graph_get_group_title :: proc(graph: Widget, group: i32) -> string {
+	return string(raw.Rnode_graph_get_group_title(raw.Rid(graph), group))
+}
+
+// Moves or resizes a group alone: the nodes stay where they are.
+node_graph_set_group_rect :: proc(graph: Widget, group: i32, x: f32, y: f32, width: f32, height: f32) {
+	raw.Rnode_graph_set_group_rect(raw.Rid(graph), group, x, y, width, height)
+}
+
+node_graph_get_group_rect :: proc(graph: Widget, group: i32) -> (x: f32, y: f32, width: f32, height: f32) {
+	raw.Rnode_graph_get_group_rect(raw.Rid(graph), group, &x, &y, &width, &height)
+	return
+}
+
+// Color of the frame and of its title; a negative component restores the color of the look.
+node_graph_set_group_color :: proc(graph: Widget, group: i32, r: f32, g: f32, b: f32) {
+	raw.Rnode_graph_set_group_color(raw.Rid(graph), group, r, g, b)
+}
+
+node_graph_is_group_selected :: proc(graph: Widget, group: i32) -> bool {
+	return raw.Rnode_graph_is_group_selected(raw.Rid(graph), group) != 0
+}
+
+// The group under a point of the widget (x, y as in the events), the smallest of several, or 0 (a menu for a group).
+node_graph_get_group_at :: proc(graph: Widget, x: f32, y: f32) -> i32 {
+	return raw.Rnode_graph_get_group_at(raw.Rid(graph), x, y)
+}
+
 // What the middle of the widget shows: a point of the canvas, and how large (1 = one unit per logical unit).
 node_graph_set_view :: proc(graph: Widget, center_x: f32, center_y: f32, zoom: f32) {
 	raw.Rnode_graph_set_view(raw.Rid(graph), center_x, center_y, zoom)
@@ -6005,6 +6087,18 @@ node_graph_frame_all :: proc(graph: Widget) {
 // R_FALSE hides the grid of dots (shown by default).
 node_graph_set_grid_visible :: proc(graph: Widget, visible: bool) {
 	raw.Rnode_graph_set_grid_visible(raw.Rid(graph), (1 if visible else 0))
+}
+
+// R_TRUE shows the whole graph, small, in the bottom right corner
+// (Minimap="true" in XML; hidden by default): its nodes in their colors,
+// and a frame around what the widget shows. A press there brings the
+// view, a drag moves it. A graph too small for it does not show it.
+node_graph_set_minimap :: proc(graph: Widget, visible: bool) {
+	raw.Rnode_graph_set_minimap(raw.Rid(graph), (1 if visible else 0))
+}
+
+node_graph_get_minimap :: proc(graph: Widget) -> bool {
+	return raw.Rnode_graph_get_minimap(raw.Rid(graph)) != 0
 }
 
 // The pulses of light that run along the links, from output to

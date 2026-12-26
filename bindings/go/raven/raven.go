@@ -725,6 +725,7 @@ const (
 	R_WIDGET_TREE_TABLE       RWidgetType = 0x023A
 	R_WIDGET_RICH_TEXT_EDITOR RWidgetType = 0x023B
 	R_WIDGET_VIDEO_VIEW       RWidgetType = 0x023C
+	R_WIDGET_LOTTIE_VIEW      RWidgetType = 0x023D
 )
 
 type RHAlign int32
@@ -1018,6 +1019,14 @@ const (
 	R_MEDIA_EVENT_ERROR  RMediaEvent = 0x0CDC
 )
 
+// RLottieEvent: What happened to the playback of a LottieView (RLottieCallback).
+type RLottieEvent int32
+
+const (
+	R_LOTTIE_COMPLETE RLottieEvent = 0x0E80
+	R_LOTTIE_LOOP     RLottieEvent = 0x0E81
+)
+
 // RTableSelectionMode: How the rows of a Table are selected (Rtable_set_selection_mode).
 type RTableSelectionMode int32
 
@@ -1093,6 +1102,7 @@ type RSearchFlags int32
 const (
 	R_SEARCH_MATCH_CASE RSearchFlags = 1
 	R_SEARCH_WHOLE_WORD RSearchFlags = 2
+	R_SEARCH_REGEX      RSearchFlags = 4
 )
 
 // RMarkerKind: What a marker says about the text it underlines.
@@ -3725,6 +3735,17 @@ func LabelGetMermaid(label ID) int {
 	return int(C.Rlabel_get_mermaid(C.Rid(label)))
 }
 
+// LabelSetCodeCopy: Markdown: shows a floating copy button in the top-right corner of fenced code blocks (on
+// by default; CodeCopy="false" in XML turns it off). Clicking it copies the raw code of the block to the
+// clipboard.
+func LabelSetCodeCopy(label ID, enabled int) {
+	C.Rlabel_set_code_copy(C.Rid(label), C.int(enabled))
+}
+
+func LabelGetCodeCopy(label ID) int {
+	return int(C.Rlabel_get_code_copy(C.Rid(label)))
+}
+
 // LabelGetPlainText: The text of a Markdown label without its marks, as a reader sees it. Valid until the
 // next call.
 func LabelGetPlainText(label ID) string {
@@ -3938,6 +3959,175 @@ func ImageSetLoopCount(image ID, count int) {
 // ImageGetLoopCount: Returns: The plays of the animation (0: forever), the file's unless it was set.
 func ImageGetLoopCount(image ID) int {
 	return int(C.Rimage_get_loop_count(C.Rid(image)))
+}
+
+// LottieViewCreate: A LottieView with no animation; it plays the one it is given (Rlottie_view_load_file).
+func LottieViewCreate() ID {
+	return ID(C.Rlottie_view_create())
+}
+
+// LottieViewLoadFile: Loads a Lottie file (.json) and plays it from its start unless autoplay is off. XML:
+// Source (relative to the XML file). Returns: R_FALSE when it cannot be read or is not a Lottie animation
+// (Rlottie_view_get_error); the view is then empty.
+func LottieViewLoadFile(view ID, path string) int {
+	path_ := C.CString(path)
+	defer C.free(unsafe.Pointer(path_))
+	return int(C.Rlottie_view_load_file(C.Rid(view), path_))
+}
+
+// LottieViewLoadData: Loads a Lottie animation held in memory (the JSON text, `size` bytes). Returns: R_FALSE
+// as Rlottie_view_load_file.
+func LottieViewLoadData(view ID, data []byte) int {
+	var data_ unsafe.Pointer
+	if len(data) > 0 {
+		data_ = unsafe.Pointer(&data[0])
+	}
+	return int(C.Rlottie_view_load_data(C.Rid(view), data_, C.size_t(len(data))))
+}
+
+// LottieViewIsLoaded: R_TRUE when the view holds an animation.
+func LottieViewIsLoaded(view ID) int {
+	return int(C.Rlottie_view_is_loaded(C.Rid(view)))
+}
+
+// LottieViewGetError: Returns: Why the last load failed (with the byte of the JSON where it went wrong), or
+// "".
+func LottieViewGetError(view ID) string {
+	return C.GoString(C.Rlottie_view_get_error(C.Rid(view)))
+}
+
+// LottieViewGetName: Returns: The name the file gives the animation ("nm"), or "".
+func LottieViewGetName(view ID) string {
+	return C.GoString(C.Rlottie_view_get_name(C.Rid(view)))
+}
+
+// LottieViewPlay: Plays from the frame it is on (from the start of its segment again when it had completed).
+func LottieViewPlay(view ID) {
+	C.Rlottie_view_play(C.Rid(view))
+}
+
+// LottieViewPause: Stops on the frame it is on.
+func LottieViewPause(view ID) {
+	C.Rlottie_view_pause(C.Rid(view))
+}
+
+// LottieViewStop: Stops and goes back to the start of its segment (its end, played backwards).
+func LottieViewStop(view ID) {
+	C.Rlottie_view_stop(C.Rid(view))
+}
+
+func LottieViewIsPlaying(view ID) int {
+	return int(C.Rlottie_view_is_playing(C.Rid(view)))
+}
+
+// LottieViewSetAutoplay: R_FALSE: an animation loaded waits for Rlottie_view_play (default R_TRUE). XML:
+// AutoPlay.
+func LottieViewSetAutoplay(view ID, autoplay int) {
+	C.Rlottie_view_set_autoplay(C.Rid(view), C.int(autoplay))
+}
+
+// LottieViewSetFrame: Shows a frame (from 0 to Rlottie_view_get_frame_count; fractions allowed), playing on
+// from it if it plays. XML: Frame.
+func LottieViewSetFrame(view ID, frame float64) {
+	C.Rlottie_view_set_frame(C.Rid(view), C.double(frame))
+}
+
+func LottieViewGetFrame(view ID) float64 {
+	return float64(C.Rlottie_view_get_frame(C.Rid(view)))
+}
+
+// LottieViewSetProgress: Shows the frame at `progress` (0..1) of its segment. XML: Progress.
+func LottieViewSetProgress(view ID, progress float64) {
+	C.Rlottie_view_set_progress(C.Rid(view), C.double(progress))
+}
+
+func LottieViewGetProgress(view ID) float64 {
+	return float64(C.Rlottie_view_get_progress(C.Rid(view)))
+}
+
+// LottieViewSetLoop: R_TRUE (the default): it starts its segment again when it reaches its end; R_FALSE: it
+// stops there. XML: Loop.
+func LottieViewSetLoop(view ID, loop int) {
+	C.Rlottie_view_set_loop(C.Rid(view), C.int(loop))
+}
+
+func LottieViewGetLoop(view ID) int {
+	return int(C.Rlottie_view_get_loop(C.Rid(view)))
+}
+
+// LottieViewSetSpeed: Speed of the playback (1: as the file says, 2: twice as fast, negative: backwards).
+// XML: Speed.
+func LottieViewSetSpeed(view ID, speed float32) {
+	C.Rlottie_view_set_speed(C.Rid(view), C.float(speed))
+}
+
+func LottieViewGetSpeed(view ID) float32 {
+	return float32(C.Rlottie_view_get_speed(C.Rid(view)))
+}
+
+// LottieViewSetSegment: Plays only the frames from `from_frame` to `to_frame` (an intro, then a loop of its
+// middle). `to_frame` <= `from_frame` plays the whole animation again. XML: Segment="from, to".
+func LottieViewSetSegment(view ID, from_frame float64, to_frame float64) {
+	C.Rlottie_view_set_segment(C.Rid(view), C.double(from_frame), C.double(to_frame))
+}
+
+func LottieViewGetSegment(view ID) (from_frame float64, to_frame float64) {
+	var from_frame_ C.double
+	var to_frame_ C.double
+	C.Rlottie_view_get_segment(C.Rid(view), &from_frame_, &to_frame_)
+	from_frame = float64(from_frame_)
+	to_frame = float64(to_frame_)
+	return
+}
+
+// LottieViewGetFrameCount: Returns: The frames of the animation (its end frame); 0 without an animation.
+func LottieViewGetFrameCount(view ID) float64 {
+	return float64(C.Rlottie_view_get_frame_count(C.Rid(view)))
+}
+
+// LottieViewGetFrameRate: Returns: The frames per second of the animation.
+func LottieViewGetFrameRate(view ID) float32 {
+	return float32(C.Rlottie_view_get_frame_rate(C.Rid(view)))
+}
+
+// LottieViewGetDuration: Returns: The seconds one play of the whole animation lasts at speed 1.
+func LottieViewGetDuration(view ID) float64 {
+	return float64(C.Rlottie_view_get_duration(C.Rid(view)))
+}
+
+// LottieViewGetSize: The size of the animation, in its units (the size the view asks for unless it is given
+// one).
+func LottieViewGetSize(view ID) (width float32, height float32) {
+	var width_ C.float
+	var height_ C.float
+	C.Rlottie_view_get_size(C.Rid(view), &width_, &height_)
+	width = float32(width_)
+	height = float32(height_)
+	return
+}
+
+// LottieViewSetStretch: How the animation fits the view (default R_STRETCH_FIT), as an Image. XML: Stretch.
+func LottieViewSetStretch(view ID, stretch RStretch) {
+	C.Rlottie_view_set_stretch(C.Rid(view), C.RStretch(stretch))
+}
+
+// LottieGetInfo: Reads what a Lottie animation held in memory is: its size, its frames per second and its
+// frames. Each pointer may be NULL. Thread-safe. Returns: R_FALSE when the data is not a Lottie animation.
+func LottieGetInfo(data []byte) (result int, width float32, height float32, frame_rate float32, frame_count float64) {
+	var data_ unsafe.Pointer
+	if len(data) > 0 {
+		data_ = unsafe.Pointer(&data[0])
+	}
+	var width_ C.float
+	var height_ C.float
+	var frame_rate_ C.float
+	var frame_count_ C.double
+	result = int(C.Rlottie_get_info(data_, C.size_t(len(data)), &width_, &height_, &frame_rate_, &frame_count_))
+	width = float32(width_)
+	height = float32(height_)
+	frame_rate = float32(frame_rate_)
+	frame_count = float64(frame_count_)
+	return
 }
 
 func TextInputSetText(text_input ID, text string) {
@@ -7210,6 +7400,12 @@ func TextEditorGetSearchFlags(editor ID) uint32 {
 	return uint32(C.Rtext_editor_get_search_flags(C.Rid(editor)))
 }
 
+// TextEditorGetSearchError: Returns: What is wrong with the regular expression searched for (R_SEARCH_REGEX),
+// in English; "" when it is valid. An expression that is not valid finds nothing.
+func TextEditorGetSearchError(editor ID) string {
+	return C.GoString(C.Rtext_editor_get_search_error(C.Rid(editor)))
+}
+
 // TextEditorFindNext: Selects the next match after the selection (or the cursor), going on from the start of
 // the text after its end, and scrolls to it. Returns R_FALSE when the text has no match.
 func TextEditorFindNext(editor ID) int {
@@ -7253,10 +7449,10 @@ func TextEditorSelectMatch(editor ID, index int) int {
 	return int(C.Rtext_editor_select_match(C.Rid(editor), C.int(index)))
 }
 
-// TextEditorReplace: Replaces the selected match by `replacement`, as one step of the history, then selects
-// the next match. When the selection is not a match, only selects the next one (the user sees what will be
-// replaced). Returns R_TRUE when something was replaced. As with Rtext_editor_insert_text, the changed
-// callback is called.
+// TextEditorReplace: Replaces the selected match by `replacement` (where $1 is a group of a regular
+// expression: R_SEARCH_REGEX), as one step of the history, then selects the next match. When the selection is
+// not a match, only selects the next one (the user sees what will be replaced). Returns R_TRUE when something
+// was replaced. As with Rtext_editor_insert_text, the changed callback is called.
 func TextEditorReplace(editor ID, replacement string) int {
 	replacement_ := C.CString(replacement)
 	defer C.free(unsafe.Pointer(replacement_))
@@ -8539,6 +8735,72 @@ func NodeGraphGetInputLink(graph ID, input_pin int) int {
 	return int(C.Rnode_graph_get_input_link(C.Rid(graph), C.int(input_pin)))
 }
 
+// NodeGraphAddGroup: Adds a group: a titled frame behind the nodes, to say what a part of the graph is for.
+// Dragged by its title, it takes along the nodes and the groups that are whole inside it; its corner resizes
+// it. x, y: its top-left corner on the canvas. Returns its number (never that of a node), or 0.
+func NodeGraphAddGroup(graph ID, title string, x float32, y float32, width float32, height float32) int {
+	title_ := C.CString(title)
+	defer C.free(unsafe.Pointer(title_))
+	return int(C.Rnode_graph_add_group(C.Rid(graph), title_, C.float(x), C.float(y), C.float(width), C.float(height)))
+}
+
+// NodeGraphRemoveGroup: Removes a group; what it holds stays.
+func NodeGraphRemoveGroup(graph ID, group int) {
+	C.Rnode_graph_remove_group(C.Rid(graph), C.int(group))
+}
+
+func NodeGraphGetGroupCount(graph ID) int {
+	return int(C.Rnode_graph_get_group_count(C.Rid(graph)))
+}
+
+func NodeGraphGetGroup(graph ID, index int) int {
+	return int(C.Rnode_graph_get_group(C.Rid(graph), C.int(index)))
+}
+
+func NodeGraphSetGroupTitle(graph ID, group int, title string) {
+	title_ := C.CString(title)
+	defer C.free(unsafe.Pointer(title_))
+	C.Rnode_graph_set_group_title(C.Rid(graph), C.int(group), title_)
+}
+
+func NodeGraphGetGroupTitle(graph ID, group int) string {
+	return C.GoString(C.Rnode_graph_get_group_title(C.Rid(graph), C.int(group)))
+}
+
+// NodeGraphSetGroupRect: Moves or resizes a group alone: the nodes stay where they are.
+func NodeGraphSetGroupRect(graph ID, group int, x float32, y float32, width float32, height float32) {
+	C.Rnode_graph_set_group_rect(C.Rid(graph), C.int(group), C.float(x), C.float(y), C.float(width), C.float(height))
+}
+
+func NodeGraphGetGroupRect(graph ID, group int) (x float32, y float32, width float32, height float32) {
+	var x_ C.float
+	var y_ C.float
+	var width_ C.float
+	var height_ C.float
+	C.Rnode_graph_get_group_rect(C.Rid(graph), C.int(group), &x_, &y_, &width_, &height_)
+	x = float32(x_)
+	y = float32(y_)
+	width = float32(width_)
+	height = float32(height_)
+	return
+}
+
+// NodeGraphSetGroupColor: Color of the frame and of its title; a negative component restores the color of the
+// look.
+func NodeGraphSetGroupColor(graph ID, group int, r float32, g float32, b float32) {
+	C.Rnode_graph_set_group_color(C.Rid(graph), C.int(group), C.float(r), C.float(g), C.float(b))
+}
+
+func NodeGraphIsGroupSelected(graph ID, group int) int {
+	return int(C.Rnode_graph_is_group_selected(C.Rid(graph), C.int(group)))
+}
+
+// NodeGraphGetGroupAt: The group under a point of the widget (x, y as in the events), the smallest of
+// several, or 0 (a menu for a group).
+func NodeGraphGetGroupAt(graph ID, x float32, y float32) int {
+	return int(C.Rnode_graph_get_group_at(C.Rid(graph), C.float(x), C.float(y)))
+}
+
 // NodeGraphSetView: What the middle of the widget shows: a point of the canvas, and how large (1 = one unit
 // per logical unit).
 func NodeGraphSetView(graph ID, center_x float32, center_y float32, zoom float32) {
@@ -8584,6 +8846,17 @@ func NodeGraphFrameAll(graph ID) {
 // NodeGraphSetGridVisible: R_FALSE hides the grid of dots (shown by default).
 func NodeGraphSetGridVisible(graph ID, visible int) {
 	C.Rnode_graph_set_grid_visible(C.Rid(graph), C.int(visible))
+}
+
+// NodeGraphSetMinimap: R_TRUE shows the whole graph, small, in the bottom right corner (Minimap="true" in
+// XML; hidden by default): its nodes in their colors, and a frame around what the widget shows. A press there
+// brings the view, a drag moves it. A graph too small for it does not show it.
+func NodeGraphSetMinimap(graph ID, visible int) {
+	C.Rnode_graph_set_minimap(C.Rid(graph), C.int(visible))
+}
+
+func NodeGraphGetMinimap(graph ID) int {
+	return int(C.Rnode_graph_get_minimap(C.Rid(graph)))
 }
 
 // NodeGraphSetFlowVisible: The pulses of light that run along the links, from output to input. By default
@@ -10656,11 +10929,11 @@ func TestGetScriptError() string {
 // Rwidget_set_drop_callback, Rtab_view_set_changed_callback, Rtab_view_set_close_callback
 // Rexpander_set_changed_callback, Rlabel_set_link_callback, Rbutton_set_clicked_callback
 // Rcheckbox_set_changed_callback, Rslider_set_changed_callback, Rimage_set_finished_callback
-// Rtext_input_set_changed_callback, Rtext_input_set_committed_callback, Rspin_box_set_changed_callback
-// Rcombo_box_set_changed_callback, Rcombo_box_set_text_changed_callback, Rlist_view_set_virtual_items
-// Rlist_view_set_item_color_callback, Rlist_view_set_selection_changed_callback
-// Rlist_view_set_activated_callback, Rtree_item_set_user_handle, Rtree_item_get_user_handle
-// Rtree_view_set_selection_changed_callback, Rtree_view_set_activated_callback
+// Rlottie_view_set_callback, Rlottie_view_render, Rlottie_render, Rtext_input_set_changed_callback
+// Rtext_input_set_committed_callback, Rspin_box_set_changed_callback, Rcombo_box_set_changed_callback
+// Rcombo_box_set_text_changed_callback, Rlist_view_set_virtual_items, Rlist_view_set_item_color_callback
+// Rlist_view_set_selection_changed_callback, Rlist_view_set_activated_callback, Rtree_item_set_user_handle
+// Rtree_item_get_user_handle, Rtree_view_set_selection_changed_callback, Rtree_view_set_activated_callback
 // Rtree_view_set_context_callback, Rmenu_item_set_clicked_callback, Rtile_view_set_items
 // Rtile_view_set_sections, Rtile_view_set_section_toggled_callback, Rtile_view_set_drag_data_callback
 // Rtile_view_set_drag_out_callback, Rtile_view_set_selection_changed_callback
@@ -10687,24 +10960,26 @@ func TestGetScriptError() string {
 // Rtimeline_set_selection_callback, Rtimeline_set_activated_callback, Rtimeline_set_removed_callback
 // Rnode_graph_set_node_user_data, Rnode_graph_get_node_user_data, Rnode_graph_set_connect_callback
 // Rnode_graph_set_linked_callback, Rnode_graph_set_unlinked_callback, Rnode_graph_set_moved_callback
-// Rnode_graph_set_selection_callback, Rnode_graph_set_removed_callback, Rnode_graph_set_activated_callback
-// Rnode_graph_set_context_callback, Rnode_graph_set_canvas_activated_callback
-// Rnode_graph_set_wire_dropped_callback, Rnode_graph_set_pin_clicked_callback
-// Rblock_editor_set_changed_callback, Rblock_editor_set_clicked_callback, Rblock_editor_set_context_callback
-// Rdiff_unified, Rdiff_view_set_line_clicked_callback, Rmermaid_view_get_node, Rmermaid_view_get_edge
-// Rmermaid_view_to_svg, Rmermaid_check_message, Rdialog_open, Rpopup_open, Rfile_dialog_open
-// Rfile_dialog_save, Rfile_dialog_select_folder, Rfile_read, Rfile_browser_set_filters
-// Rfile_browser_set_accepted_callback, Rfile_browser_set_cancelled_callback
-// Rfile_browser_set_selection_changed_callback, Rnotification_set_fallback
-// Rnotification_set_clicked_callback, Rnotification_show_desc, Rnotification_set_callback
-// Rpermission_request, Rfile_open_async, Rfile_save_async, Rfile_export_async, Rfile_select_folder_async
-// Rcamera_take_photo, Rphoto_pick, Rshare_show, Rdevice_set_restored_callback, Rviewport_set_draw_callback
-// Rviewport_get_native_handle, Rviewport_set_resize_callback, Rcustom_set_paint_callback
-// Rcustom_set_measure_callback, Rdraw_rect, Rdraw_shadow, Rdraw_rect_outline, Rdraw_circle, Rdraw_line
-// Rdraw_curve, Rdraw_triangle, Rdraw_image, Rdraw_text, Rdraw_glass, Rdraw_spring, Rspring_kick, Rspring_set
-// Rdraw_push_clip_rect, Rdraw_pop_clip_rect, Reffect_get_defaults, Rshader_look_init, Rshader_look_defaults
-// Rdraw_shader, Rborder_set_effect, Rxml_set_reload_callback, Rxml_register_tag, Rxml_document_parse
-// Rxml_get_attribute_info, Rscript_set_log_callback, Rscript_set_diagnostic_callback
-// Rlocale_set_changed_callback, Rtr_format, Raccessibility_get_system_settings
-// Rwidget_set_accessible_action, Rhost_platform_register, Rhost_window_set_insets, Rhost_service_complete
-// Rhost_service_restored, Rtest_expect_golden, Rtest_compare_pixels
+// Rnode_graph_set_selection_callback, Rnode_graph_set_removed_callback
+// Rnode_graph_set_group_changed_callback, Rnode_graph_set_group_removed_callback
+// Rnode_graph_set_activated_callback, Rnode_graph_set_context_callback
+// Rnode_graph_set_canvas_activated_callback, Rnode_graph_set_wire_dropped_callback
+// Rnode_graph_set_pin_clicked_callback, Rblock_editor_set_changed_callback
+// Rblock_editor_set_clicked_callback, Rblock_editor_set_context_callback, Rdiff_unified
+// Rdiff_view_set_line_clicked_callback, Rmermaid_view_get_node, Rmermaid_view_get_edge, Rmermaid_view_to_svg
+// Rmermaid_check_message, Rdialog_open, Rpopup_open, Rfile_dialog_open, Rfile_dialog_save
+// Rfile_dialog_select_folder, Rfile_read, Rfile_browser_set_filters, Rfile_browser_set_accepted_callback
+// Rfile_browser_set_cancelled_callback, Rfile_browser_set_selection_changed_callback
+// Rnotification_set_fallback, Rnotification_set_clicked_callback, Rnotification_show_desc
+// Rnotification_set_callback, Rpermission_request, Rfile_open_async, Rfile_save_async, Rfile_export_async
+// Rfile_select_folder_async, Rcamera_take_photo, Rphoto_pick, Rshare_show, Rdevice_set_restored_callback
+// Rviewport_set_draw_callback, Rviewport_get_native_handle, Rviewport_set_resize_callback
+// Rcustom_set_paint_callback, Rcustom_set_measure_callback, Rdraw_rect, Rdraw_shadow, Rdraw_rect_outline
+// Rdraw_circle, Rdraw_line, Rdraw_curve, Rdraw_triangle, Rdraw_image, Rdraw_text, Rdraw_glass, Rdraw_spring
+// Rspring_kick, Rspring_set, Rdraw_push_clip_rect, Rdraw_pop_clip_rect, Reffect_get_defaults
+// Rshader_look_init, Rshader_look_defaults, Rdraw_shader, Rborder_set_effect, Rxml_set_reload_callback
+// Rxml_register_tag, Rxml_document_parse, Rxml_get_attribute_info, Rscript_set_log_callback
+// Rscript_set_diagnostic_callback, Rlocale_set_changed_callback, Rtr_format
+// Raccessibility_get_system_settings, Rwidget_set_accessible_action, Rhost_platform_register
+// Rhost_window_set_insets, Rhost_service_complete, Rhost_service_restored, Rtest_expect_golden
+// Rtest_compare_pixels

@@ -766,6 +766,8 @@ Widget_Type :: enum i32 {
 	Rich_Text_Editor = 0x023B,
 	// The picture of a media player, with controls (raven_controls.h, VIDEO AND SOUND).
 	Video_View = 0x023C,
+	// A Lottie animation (Bodymovin JSON from After Effects or LottieFiles), played (raven_controls.h).
+	Lottie_View = 0x023D,
 }
 
 H_Align :: enum i32 {
@@ -1086,6 +1088,14 @@ Media_Event :: enum i32 {
 	Error = 0x0CDC,
 }
 
+// What happened to the playback of a LottieView (RLottieCallback).
+Lottie_Event :: enum i32 {
+	// It played to the end of its segment (to its start, played backwards) and stopped there.
+	Complete = 0x0E80,
+	// It reached the end of its segment and starts it again (Loop).
+	Loop = 0x0E81,
+}
+
 // How the rows of a Table are selected (Rtable_set_selection_mode).
 Table_Selection_Mode :: enum i32 {
 	// One row at a time (the default).
@@ -1179,6 +1189,13 @@ Search_Flag :: enum u32 {
 	Match_Case = 0,
 	// A match is a whole word: "for" does not find the start of "format".
 	Whole_Word = 1,
+	// The query is a regular expression: . [a-z] [^a-z] \d \w \s \b ^ $
+	// (...) (?:...) a|b * + ? {n,m}, and lazy with a ? after. No back
+	// reference inside the expression and no look-around: in exchange, the
+	// time of a search only grows with the text, whatever the expression.
+	// A match is never empty. In the replacement, $1 to $9 are the groups,
+	// $0 the whole match, $$ a dollar, \n a line break, \t a tab.
+	Regex = 2,
 }
 Search_Flags :: bit_set[Search_Flag; u32]
 

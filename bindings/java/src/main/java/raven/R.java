@@ -1165,6 +1165,10 @@ public final class R {
      * The picture of a media player, with controls (raven_controls.h, VIDEO AND SOUND).
      */
     public static final int R_WIDGET_VIDEO_VIEW = 0x023C;
+    /**
+     * A Lottie animation (Bodymovin JSON from After Effects or LottieFiles), played (raven_controls.h).
+     */
+    public static final int R_WIDGET_LOTTIE_VIEW = 0x023D;
 
     // RHAlign
     public static final int R_HALIGN_FILL = 0x0240;
@@ -1576,6 +1580,16 @@ public final class R {
      */
     public static final int R_MEDIA_EVENT_ERROR = 0x0CDC;
 
+    // RLottieEvent: What happened to the playback of a LottieView (RLottieCallback).
+    /**
+     * It played to the end of its segment (to its start, played backwards) and stopped there.
+     */
+    public static final int R_LOTTIE_COMPLETE = 0x0E80;
+    /**
+     * It reached the end of its segment and starts it again (Loop).
+     */
+    public static final int R_LOTTIE_LOOP = 0x0E81;
+
     // RTableSelectionMode: How the rows of a Table are selected (Rtable_set_selection_mode).
     /**
      * One row at a time (the default).
@@ -1704,6 +1718,15 @@ public final class R {
      * A match is a whole word: "for" does not find the start of "format".
      */
     public static final int R_SEARCH_WHOLE_WORD = 2;
+    /**
+     * The query is a regular expression: . [a-z] [^a-z] \d \w \s \b ^ $
+     * (...) (?:...) a|b * + ? {n,m}, and lazy with a ? after. No back
+     * reference inside the expression and no look-around: in exchange, the
+     * time of a search only grows with the text, whatever the expression.
+     * A match is never empty. In the replacement, $1 to $9 are the groups,
+     * $0 the whole match, $$ a dollar, \n a line break, \t a tab.
+     */
+    public static final int R_SEARCH_REGEX = 4;
 
     // RMarkerKind: What a marker says about the text it underlines.
     public static final int R_MARKER_ERROR = 0x0350;
@@ -6024,6 +6047,28 @@ public final class R {
 
     private static MemorySegment upcall(RImageFinishedCallback f) {
         return stub(f, RImageFinishedCallback.class, "RImageFinishedCallback$raw", FunctionDescriptor.ofVoid(JAVA_INT, ADDRESS));
+    }
+
+    /**
+     * Called at the next frame when the animation completes (then the
+     * action of the view is fired) and each time it loops.
+     */
+    @FunctionalInterface
+    public interface RLottieCallback {
+        void invoke(int view, int event, MemorySegment user_data);
+    }
+
+    private static void RLottieCallback$raw(RLottieCallback f, int view, int event, MemorySegment user_data) {
+        try {
+            f.invoke(view, event, user_data);
+        } catch (Throwable t) {
+            // an exception must not cross C: it is reported here
+            t.printStackTrace();
+        }
+    }
+
+    private static MemorySegment upcall(RLottieCallback f) {
+        return stub(f, RLottieCallback.class, "RLottieCallback$raw", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_INT, ADDRESS));
     }
 
     @FunctionalInterface
@@ -15117,6 +15162,36 @@ public final class R {
         }
     }
 
+    private static MethodHandle Rlabel_set_code_copy$;
+
+    /**
+     * Markdown: shows a floating copy button in the top-right corner
+     * of fenced code blocks (on by default; CodeCopy="false" in XML turns it
+     * off). Clicking it copies the raw code of the block to the clipboard.
+     */
+    public static void Rlabel_set_code_copy(int label, int enabled) {
+        MethodHandle $h = Rlabel_set_code_copy$;
+        if ($h == null) Rlabel_set_code_copy$ = $h = find("Rlabel_set_code_copy", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_INT));
+        try {
+            $h.invokeExact(label, enabled);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlabel_get_code_copy$;
+
+    public static int Rlabel_get_code_copy(int label) {
+        MethodHandle $h = Rlabel_get_code_copy$;
+        if ($h == null) Rlabel_get_code_copy$ = $h = find("Rlabel_get_code_copy", FunctionDescriptor.of(JAVA_INT, JAVA_INT));
+        try {
+            int $r = (int) $h.invokeExact(label);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
     private static MethodHandle Rlabel_set_link_callback$;
 
     public static void Rlabel_set_link_callback(int label, RLabelLinkCallback callback, MemorySegment user_data) {
@@ -15794,6 +15869,488 @@ public final class R {
 
     public static void Rimage_set_finished_callback(int image, RImageFinishedCallback callback) {
         Rimage_set_finished_callback(image, callback, (MemorySegment) null);
+    }
+
+    private static MethodHandle Rlottie_view_create$;
+
+    /**
+     * A LottieView with no animation; it plays the one it is given (Rlottie_view_load_file).
+     */
+    public static int Rlottie_view_create() {
+        MethodHandle $h = Rlottie_view_create$;
+        if ($h == null) Rlottie_view_create$ = $h = find("Rlottie_view_create", FunctionDescriptor.of(JAVA_INT));
+        try {
+            int $r = (int) $h.invokeExact();
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_load_file$;
+
+    /**
+     * Loads a Lottie file (.json) and plays it from its start unless
+     * autoplay is off. XML: Source (relative to the XML file).
+     * Returns: R_FALSE when it cannot be read or is not a Lottie animation (Rlottie_view_get_error); the view is then empty.
+     */
+    public static int Rlottie_view_load_file(int view, String path) {
+        MethodHandle $h = Rlottie_view_load_file$;
+        if ($h == null) Rlottie_view_load_file$ = $h = find("Rlottie_view_load_file", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS));
+        try (Arena $a = Arena.ofConfined()) {
+            MemorySegment path$ = path == null ? MemorySegment.NULL : utf8($a, path);
+            int $r = (int) $h.invokeExact(view, path$);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_load_data$;
+
+    /**
+     * Loads a Lottie animation held in memory (the JSON text, `size` bytes). Returns: R_FALSE as Rlottie_view_load_file.
+     */
+    public static int Rlottie_view_load_data(int view, byte[] data) {
+        MethodHandle $h = Rlottie_view_load_data$;
+        if ($h == null) Rlottie_view_load_data$ = $h = find("Rlottie_view_load_data", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG));
+        try (Arena $a = Arena.ofConfined()) {
+            MemorySegment data$ = data == null ? MemorySegment.NULL : bytes($a, data);
+            int $r = (int) $h.invokeExact(view, data$, data$.byteSize());
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_is_loaded$;
+
+    /**
+     * R_TRUE when the view holds an animation.
+     */
+    public static int Rlottie_view_is_loaded(int view) {
+        MethodHandle $h = Rlottie_view_is_loaded$;
+        if ($h == null) Rlottie_view_is_loaded$ = $h = find("Rlottie_view_is_loaded", FunctionDescriptor.of(JAVA_INT, JAVA_INT));
+        try {
+            int $r = (int) $h.invokeExact(view);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_get_error$;
+
+    /**
+     * Returns: Why the last load failed (with the byte of the JSON where it went wrong), or "".
+     */
+    public static String Rlottie_view_get_error(int view) {
+        MethodHandle $h = Rlottie_view_get_error$;
+        if ($h == null) Rlottie_view_get_error$ = $h = find("Rlottie_view_get_error", FunctionDescriptor.of(ADDRESS, JAVA_INT));
+        try {
+            MemorySegment $r = (MemorySegment) $h.invokeExact(view);
+            return text($r);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_get_name$;
+
+    /**
+     * Returns: The name the file gives the animation ("nm"), or "".
+     */
+    public static String Rlottie_view_get_name(int view) {
+        MethodHandle $h = Rlottie_view_get_name$;
+        if ($h == null) Rlottie_view_get_name$ = $h = find("Rlottie_view_get_name", FunctionDescriptor.of(ADDRESS, JAVA_INT));
+        try {
+            MemorySegment $r = (MemorySegment) $h.invokeExact(view);
+            return text($r);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_play$;
+
+    /**
+     * Plays from the frame it is on (from the start of its segment again when it had completed).
+     */
+    public static void Rlottie_view_play(int view) {
+        MethodHandle $h = Rlottie_view_play$;
+        if ($h == null) Rlottie_view_play$ = $h = find("Rlottie_view_play", FunctionDescriptor.ofVoid(JAVA_INT));
+        try {
+            $h.invokeExact(view);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_pause$;
+
+    /**
+     * Stops on the frame it is on.
+     */
+    public static void Rlottie_view_pause(int view) {
+        MethodHandle $h = Rlottie_view_pause$;
+        if ($h == null) Rlottie_view_pause$ = $h = find("Rlottie_view_pause", FunctionDescriptor.ofVoid(JAVA_INT));
+        try {
+            $h.invokeExact(view);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_stop$;
+
+    /**
+     * Stops and goes back to the start of its segment (its end, played backwards).
+     */
+    public static void Rlottie_view_stop(int view) {
+        MethodHandle $h = Rlottie_view_stop$;
+        if ($h == null) Rlottie_view_stop$ = $h = find("Rlottie_view_stop", FunctionDescriptor.ofVoid(JAVA_INT));
+        try {
+            $h.invokeExact(view);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_is_playing$;
+
+    public static int Rlottie_view_is_playing(int view) {
+        MethodHandle $h = Rlottie_view_is_playing$;
+        if ($h == null) Rlottie_view_is_playing$ = $h = find("Rlottie_view_is_playing", FunctionDescriptor.of(JAVA_INT, JAVA_INT));
+        try {
+            int $r = (int) $h.invokeExact(view);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_set_autoplay$;
+
+    /**
+     * R_FALSE: an animation loaded waits for Rlottie_view_play (default R_TRUE). XML: AutoPlay.
+     */
+    public static void Rlottie_view_set_autoplay(int view, int autoplay) {
+        MethodHandle $h = Rlottie_view_set_autoplay$;
+        if ($h == null) Rlottie_view_set_autoplay$ = $h = find("Rlottie_view_set_autoplay", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_INT));
+        try {
+            $h.invokeExact(view, autoplay);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_set_frame$;
+
+    /**
+     * Shows a frame (from 0 to Rlottie_view_get_frame_count; fractions allowed), playing on from it if it plays. XML: Frame.
+     */
+    public static void Rlottie_view_set_frame(int view, double frame) {
+        MethodHandle $h = Rlottie_view_set_frame$;
+        if ($h == null) Rlottie_view_set_frame$ = $h = find("Rlottie_view_set_frame", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_DOUBLE));
+        try {
+            $h.invokeExact(view, frame);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_get_frame$;
+
+    public static double Rlottie_view_get_frame(int view) {
+        MethodHandle $h = Rlottie_view_get_frame$;
+        if ($h == null) Rlottie_view_get_frame$ = $h = find("Rlottie_view_get_frame", FunctionDescriptor.of(JAVA_DOUBLE, JAVA_INT));
+        try {
+            double $r = (double) $h.invokeExact(view);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_set_progress$;
+
+    /**
+     * Shows the frame at `progress` (0..1) of its segment. XML: Progress.
+     */
+    public static void Rlottie_view_set_progress(int view, double progress) {
+        MethodHandle $h = Rlottie_view_set_progress$;
+        if ($h == null) Rlottie_view_set_progress$ = $h = find("Rlottie_view_set_progress", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_DOUBLE));
+        try {
+            $h.invokeExact(view, progress);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_get_progress$;
+
+    public static double Rlottie_view_get_progress(int view) {
+        MethodHandle $h = Rlottie_view_get_progress$;
+        if ($h == null) Rlottie_view_get_progress$ = $h = find("Rlottie_view_get_progress", FunctionDescriptor.of(JAVA_DOUBLE, JAVA_INT));
+        try {
+            double $r = (double) $h.invokeExact(view);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_set_loop$;
+
+    /**
+     * R_TRUE (the default): it starts its segment again when it reaches its end; R_FALSE: it stops there. XML: Loop.
+     */
+    public static void Rlottie_view_set_loop(int view, int loop) {
+        MethodHandle $h = Rlottie_view_set_loop$;
+        if ($h == null) Rlottie_view_set_loop$ = $h = find("Rlottie_view_set_loop", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_INT));
+        try {
+            $h.invokeExact(view, loop);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_get_loop$;
+
+    public static int Rlottie_view_get_loop(int view) {
+        MethodHandle $h = Rlottie_view_get_loop$;
+        if ($h == null) Rlottie_view_get_loop$ = $h = find("Rlottie_view_get_loop", FunctionDescriptor.of(JAVA_INT, JAVA_INT));
+        try {
+            int $r = (int) $h.invokeExact(view);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_set_speed$;
+
+    /**
+     * Speed of the playback (1: as the file says, 2: twice as fast, negative: backwards). XML: Speed.
+     */
+    public static void Rlottie_view_set_speed(int view, float speed) {
+        MethodHandle $h = Rlottie_view_set_speed$;
+        if ($h == null) Rlottie_view_set_speed$ = $h = find("Rlottie_view_set_speed", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_FLOAT));
+        try {
+            $h.invokeExact(view, speed);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_get_speed$;
+
+    public static float Rlottie_view_get_speed(int view) {
+        MethodHandle $h = Rlottie_view_get_speed$;
+        if ($h == null) Rlottie_view_get_speed$ = $h = find("Rlottie_view_get_speed", FunctionDescriptor.of(JAVA_FLOAT, JAVA_INT));
+        try {
+            float $r = (float) $h.invokeExact(view);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_set_segment$;
+
+    /**
+     * Plays only the frames from `from_frame` to `to_frame` (an intro,
+     * then a loop of its middle). `to_frame` &lt;= `from_frame` plays the whole
+     * animation again. XML: Segment="from, to".
+     */
+    public static void Rlottie_view_set_segment(int view, double from_frame, double to_frame) {
+        MethodHandle $h = Rlottie_view_set_segment$;
+        if ($h == null) Rlottie_view_set_segment$ = $h = find("Rlottie_view_set_segment", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE));
+        try {
+            $h.invokeExact(view, from_frame, to_frame);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_get_segment$;
+
+    public static void Rlottie_view_get_segment(int view, double[] from_frame, double[] to_frame) {
+        MethodHandle $h = Rlottie_view_get_segment$;
+        if ($h == null) Rlottie_view_get_segment$ = $h = find("Rlottie_view_get_segment", FunctionDescriptor.ofVoid(JAVA_INT, ADDRESS, ADDRESS));
+        try (Arena $a = Arena.ofConfined()) {
+            MemorySegment from_frame$ = from_frame == null ? MemorySegment.NULL : $a.allocate(JAVA_DOUBLE);
+            MemorySegment to_frame$ = to_frame == null ? MemorySegment.NULL : $a.allocate(JAVA_DOUBLE);
+            $h.invokeExact(view, from_frame$, to_frame$);
+            if (from_frame != null && from_frame.length > 0) from_frame[0] = from_frame$.get(JAVA_DOUBLE, 0);
+            if (to_frame != null && to_frame.length > 0) to_frame[0] = to_frame$.get(JAVA_DOUBLE, 0);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_get_frame_count$;
+
+    /**
+     * Returns: The frames of the animation (its end frame); 0 without an animation.
+     */
+    public static double Rlottie_view_get_frame_count(int view) {
+        MethodHandle $h = Rlottie_view_get_frame_count$;
+        if ($h == null) Rlottie_view_get_frame_count$ = $h = find("Rlottie_view_get_frame_count", FunctionDescriptor.of(JAVA_DOUBLE, JAVA_INT));
+        try {
+            double $r = (double) $h.invokeExact(view);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_get_frame_rate$;
+
+    /**
+     * Returns: The frames per second of the animation.
+     */
+    public static float Rlottie_view_get_frame_rate(int view) {
+        MethodHandle $h = Rlottie_view_get_frame_rate$;
+        if ($h == null) Rlottie_view_get_frame_rate$ = $h = find("Rlottie_view_get_frame_rate", FunctionDescriptor.of(JAVA_FLOAT, JAVA_INT));
+        try {
+            float $r = (float) $h.invokeExact(view);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_get_duration$;
+
+    /**
+     * Returns: The seconds one play of the whole animation lasts at speed 1.
+     */
+    public static double Rlottie_view_get_duration(int view) {
+        MethodHandle $h = Rlottie_view_get_duration$;
+        if ($h == null) Rlottie_view_get_duration$ = $h = find("Rlottie_view_get_duration", FunctionDescriptor.of(JAVA_DOUBLE, JAVA_INT));
+        try {
+            double $r = (double) $h.invokeExact(view);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_get_size$;
+
+    /**
+     * The size of the animation, in its units (the size the view asks for unless it is given one).
+     */
+    public static void Rlottie_view_get_size(int view, float[] width, float[] height) {
+        MethodHandle $h = Rlottie_view_get_size$;
+        if ($h == null) Rlottie_view_get_size$ = $h = find("Rlottie_view_get_size", FunctionDescriptor.ofVoid(JAVA_INT, ADDRESS, ADDRESS));
+        try (Arena $a = Arena.ofConfined()) {
+            MemorySegment width$ = width == null ? MemorySegment.NULL : $a.allocate(JAVA_FLOAT);
+            MemorySegment height$ = height == null ? MemorySegment.NULL : $a.allocate(JAVA_FLOAT);
+            $h.invokeExact(view, width$, height$);
+            if (width != null && width.length > 0) width[0] = width$.get(JAVA_FLOAT, 0);
+            if (height != null && height.length > 0) height[0] = height$.get(JAVA_FLOAT, 0);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_set_stretch$;
+
+    /**
+     * How the animation fits the view (default R_STRETCH_FIT), as an Image. XML: Stretch.
+     */
+    public static void Rlottie_view_set_stretch(int view, int stretch) {
+        MethodHandle $h = Rlottie_view_set_stretch$;
+        if ($h == null) Rlottie_view_set_stretch$ = $h = find("Rlottie_view_set_stretch", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_INT));
+        try {
+            $h.invokeExact(view, stretch);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_view_set_callback$;
+
+    public static void Rlottie_view_set_callback(int view, RLottieCallback callback, MemorySegment user_data) {
+        MethodHandle $h = Rlottie_view_set_callback$;
+        if ($h == null) Rlottie_view_set_callback$ = $h = find("Rlottie_view_set_callback", FunctionDescriptor.ofVoid(JAVA_INT, ADDRESS, ADDRESS));
+        try {
+            $h.invokeExact(view, upcall(callback), (MemorySegment) (user_data == null ? MemorySegment.NULL : user_data));
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    public static void Rlottie_view_set_callback(int view, RLottieCallback callback) {
+        Rlottie_view_set_callback(view, callback, (MemorySegment) null);
+    }
+
+    private static MethodHandle Rlottie_view_render$;
+
+    /**
+     * Draws a frame of its animation into tightly packed RGBA8 pixels,
+     * fitted in `width` x `height` (at most 4096 each), whatever the view
+     * shows: a texture of the application, a test.
+     * Returns: The pixels, to release with Rpixels_free; NULL without an animation.
+     */
+    public static MemorySegment Rlottie_view_render(int view, double frame, int width, int height) {
+        MethodHandle $h = Rlottie_view_render$;
+        if ($h == null) Rlottie_view_render$ = $h = find("Rlottie_view_render", FunctionDescriptor.of(ADDRESS, JAVA_INT, JAVA_DOUBLE, JAVA_INT, JAVA_INT));
+        try {
+            MemorySegment $r = (MemorySegment) $h.invokeExact(view, frame, width, height);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_render$;
+
+    /**
+     * Draws a frame of a Lottie animation held in memory into tightly
+     * packed RGBA8 pixels, fitted in `width` x `height`, without a widget.
+     * Thread-safe.
+     * Returns: The pixels, to release with Rpixels_free; NULL when the data is not a Lottie animation.
+     */
+    public static MemorySegment Rlottie_render(byte[] data, double frame, int width, int height) {
+        MethodHandle $h = Rlottie_render$;
+        if ($h == null) Rlottie_render$ = $h = find("Rlottie_render", FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_LONG, JAVA_DOUBLE, JAVA_INT, JAVA_INT));
+        try (Arena $a = Arena.ofConfined()) {
+            MemorySegment data$ = data == null ? MemorySegment.NULL : bytes($a, data);
+            MemorySegment $r = (MemorySegment) $h.invokeExact(data$, data$.byteSize(), frame, width, height);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rlottie_get_info$;
+
+    /**
+     * Reads what a Lottie animation held in memory is: its size, its
+     * frames per second and its frames. Each pointer may be NULL. Thread-safe.
+     * Returns: R_FALSE when the data is not a Lottie animation.
+     */
+    public static int Rlottie_get_info(byte[] data, float[] width, float[] height, float[] frame_rate, double[] frame_count) {
+        MethodHandle $h = Rlottie_get_info$;
+        if ($h == null) Rlottie_get_info$ = $h = find("Rlottie_get_info", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+        try (Arena $a = Arena.ofConfined()) {
+            MemorySegment data$ = data == null ? MemorySegment.NULL : bytes($a, data);
+            MemorySegment width$ = width == null ? MemorySegment.NULL : $a.allocate(JAVA_FLOAT);
+            MemorySegment height$ = height == null ? MemorySegment.NULL : $a.allocate(JAVA_FLOAT);
+            MemorySegment frame_rate$ = frame_rate == null ? MemorySegment.NULL : $a.allocate(JAVA_FLOAT);
+            MemorySegment frame_count$ = frame_count == null ? MemorySegment.NULL : $a.allocate(JAVA_DOUBLE);
+            int $r = (int) $h.invokeExact(data$, data$.byteSize(), width$, height$, frame_rate$, frame_count$);
+            if (width != null && width.length > 0) width[0] = width$.get(JAVA_FLOAT, 0);
+            if (height != null && height.length > 0) height[0] = height$.get(JAVA_FLOAT, 0);
+            if (frame_rate != null && frame_rate.length > 0) frame_rate[0] = frame_rate$.get(JAVA_FLOAT, 0);
+            if (frame_count != null && frame_count.length > 0) frame_count[0] = frame_count$.get(JAVA_DOUBLE, 0);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
     }
 
     private static MethodHandle Rtext_input_set_text$;
@@ -25792,6 +26349,22 @@ public final class R {
         }
     }
 
+    private static MethodHandle Rtext_editor_get_search_error$;
+
+    /**
+     * Returns: What is wrong with the regular expression searched for (R_SEARCH_REGEX), in English; "" when it is valid. An expression that is not valid finds nothing.
+     */
+    public static String Rtext_editor_get_search_error(int editor) {
+        MethodHandle $h = Rtext_editor_get_search_error$;
+        if ($h == null) Rtext_editor_get_search_error$ = $h = find("Rtext_editor_get_search_error", FunctionDescriptor.of(ADDRESS, JAVA_INT));
+        try {
+            MemorySegment $r = (MemorySegment) $h.invokeExact(editor);
+            return text($r);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
     private static MethodHandle Rtext_editor_find_next$;
 
     /**
@@ -25900,8 +26473,9 @@ public final class R {
     private static MethodHandle Rtext_editor_replace$;
 
     /**
-     * Replaces the selected match by `replacement`, as one step of
-     * the history, then selects the next match. When the selection is not a
+     * Replaces the selected match by `replacement` (where $1 is a
+     * group of a regular expression: R_SEARCH_REGEX), as one step of the
+     * history, then selects the next match. When the selection is not a
      * match, only selects the next one (the user sees what will be replaced).
      * Returns R_TRUE when something was replaced. As with
      * Rtext_editor_insert_text, the changed callback is called.
@@ -29624,6 +30198,173 @@ public final class R {
         }
     }
 
+    private static MethodHandle Rnode_graph_add_group$;
+
+    /**
+     * Adds a group: a titled frame behind the nodes, to say what a part
+     * of the graph is for. Dragged by its title, it takes along the nodes and
+     * the groups that are whole inside it; its corner resizes it. x, y: its
+     * top-left corner on the canvas. Returns its number (never that of a
+     * node), or 0.
+     */
+    public static int Rnode_graph_add_group(int graph, String title, float x, float y, float width, float height) {
+        MethodHandle $h = Rnode_graph_add_group$;
+        if ($h == null) Rnode_graph_add_group$ = $h = find("Rnode_graph_add_group", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT));
+        try (Arena $a = Arena.ofConfined()) {
+            MemorySegment title$ = title == null ? MemorySegment.NULL : utf8($a, title);
+            int $r = (int) $h.invokeExact(graph, title$, x, y, width, height);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rnode_graph_remove_group$;
+
+    /**
+     * Removes a group; what it holds stays.
+     */
+    public static void Rnode_graph_remove_group(int graph, int group) {
+        MethodHandle $h = Rnode_graph_remove_group$;
+        if ($h == null) Rnode_graph_remove_group$ = $h = find("Rnode_graph_remove_group", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_INT));
+        try {
+            $h.invokeExact(graph, group);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rnode_graph_get_group_count$;
+
+    public static int Rnode_graph_get_group_count(int graph) {
+        MethodHandle $h = Rnode_graph_get_group_count$;
+        if ($h == null) Rnode_graph_get_group_count$ = $h = find("Rnode_graph_get_group_count", FunctionDescriptor.of(JAVA_INT, JAVA_INT));
+        try {
+            int $r = (int) $h.invokeExact(graph);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rnode_graph_get_group$;
+
+    public static int Rnode_graph_get_group(int graph, int index) {
+        MethodHandle $h = Rnode_graph_get_group$;
+        if ($h == null) Rnode_graph_get_group$ = $h = find("Rnode_graph_get_group", FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT));
+        try {
+            int $r = (int) $h.invokeExact(graph, index);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rnode_graph_set_group_title$;
+
+    public static void Rnode_graph_set_group_title(int graph, int group, String title) {
+        MethodHandle $h = Rnode_graph_set_group_title$;
+        if ($h == null) Rnode_graph_set_group_title$ = $h = find("Rnode_graph_set_group_title", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_INT, ADDRESS));
+        try (Arena $a = Arena.ofConfined()) {
+            MemorySegment title$ = title == null ? MemorySegment.NULL : utf8($a, title);
+            $h.invokeExact(graph, group, title$);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rnode_graph_get_group_title$;
+
+    public static String Rnode_graph_get_group_title(int graph, int group) {
+        MethodHandle $h = Rnode_graph_get_group_title$;
+        if ($h == null) Rnode_graph_get_group_title$ = $h = find("Rnode_graph_get_group_title", FunctionDescriptor.of(ADDRESS, JAVA_INT, JAVA_INT));
+        try {
+            MemorySegment $r = (MemorySegment) $h.invokeExact(graph, group);
+            return text($r);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rnode_graph_set_group_rect$;
+
+    /**
+     * Moves or resizes a group alone: the nodes stay where they are.
+     */
+    public static void Rnode_graph_set_group_rect(int graph, int group, float x, float y, float width, float height) {
+        MethodHandle $h = Rnode_graph_set_group_rect$;
+        if ($h == null) Rnode_graph_set_group_rect$ = $h = find("Rnode_graph_set_group_rect", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT));
+        try {
+            $h.invokeExact(graph, group, x, y, width, height);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rnode_graph_get_group_rect$;
+
+    public static void Rnode_graph_get_group_rect(int graph, int group, float[] x, float[] y, float[] width, float[] height) {
+        MethodHandle $h = Rnode_graph_get_group_rect$;
+        if ($h == null) Rnode_graph_get_group_rect$ = $h = find("Rnode_graph_get_group_rect", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+        try (Arena $a = Arena.ofConfined()) {
+            MemorySegment x$ = x == null ? MemorySegment.NULL : $a.allocate(JAVA_FLOAT);
+            MemorySegment y$ = y == null ? MemorySegment.NULL : $a.allocate(JAVA_FLOAT);
+            MemorySegment width$ = width == null ? MemorySegment.NULL : $a.allocate(JAVA_FLOAT);
+            MemorySegment height$ = height == null ? MemorySegment.NULL : $a.allocate(JAVA_FLOAT);
+            $h.invokeExact(graph, group, x$, y$, width$, height$);
+            if (x != null && x.length > 0) x[0] = x$.get(JAVA_FLOAT, 0);
+            if (y != null && y.length > 0) y[0] = y$.get(JAVA_FLOAT, 0);
+            if (width != null && width.length > 0) width[0] = width$.get(JAVA_FLOAT, 0);
+            if (height != null && height.length > 0) height[0] = height$.get(JAVA_FLOAT, 0);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rnode_graph_set_group_color$;
+
+    /**
+     * Color of the frame and of its title; a negative component restores the color of the look.
+     */
+    public static void Rnode_graph_set_group_color(int graph, int group, float r, float g, float b) {
+        MethodHandle $h = Rnode_graph_set_group_color$;
+        if ($h == null) Rnode_graph_set_group_color$ = $h = find("Rnode_graph_set_group_color", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT));
+        try {
+            $h.invokeExact(graph, group, r, g, b);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rnode_graph_is_group_selected$;
+
+    public static int Rnode_graph_is_group_selected(int graph, int group) {
+        MethodHandle $h = Rnode_graph_is_group_selected$;
+        if ($h == null) Rnode_graph_is_group_selected$ = $h = find("Rnode_graph_is_group_selected", FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT));
+        try {
+            int $r = (int) $h.invokeExact(graph, group);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rnode_graph_get_group_at$;
+
+    /**
+     * The group under a point of the widget (x, y as in the events), the smallest of several, or 0 (a menu for a group).
+     */
+    public static int Rnode_graph_get_group_at(int graph, float x, float y) {
+        MethodHandle $h = Rnode_graph_get_group_at$;
+        if ($h == null) Rnode_graph_get_group_at$ = $h = find("Rnode_graph_get_group_at", FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_FLOAT, JAVA_FLOAT));
+        try {
+            int $r = (int) $h.invokeExact(graph, x, y);
+            return $r;
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
     private static MethodHandle Rnode_graph_set_view$;
 
     /**
@@ -29717,6 +30458,37 @@ public final class R {
         if ($h == null) Rnode_graph_set_grid_visible$ = $h = find("Rnode_graph_set_grid_visible", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_INT));
         try {
             $h.invokeExact(graph, visible);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rnode_graph_set_minimap$;
+
+    /**
+     * R_TRUE shows the whole graph, small, in the bottom right corner
+     * (Minimap="true" in XML; hidden by default): its nodes in their colors,
+     * and a frame around what the widget shows. A press there brings the
+     * view, a drag moves it. A graph too small for it does not show it.
+     */
+    public static void Rnode_graph_set_minimap(int graph, int visible) {
+        MethodHandle $h = Rnode_graph_set_minimap$;
+        if ($h == null) Rnode_graph_set_minimap$ = $h = find("Rnode_graph_set_minimap", FunctionDescriptor.ofVoid(JAVA_INT, JAVA_INT));
+        try {
+            $h.invokeExact(graph, visible);
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    private static MethodHandle Rnode_graph_get_minimap$;
+
+    public static int Rnode_graph_get_minimap(int graph) {
+        MethodHandle $h = Rnode_graph_get_minimap$;
+        if ($h == null) Rnode_graph_get_minimap$ = $h = find("Rnode_graph_get_minimap", FunctionDescriptor.of(JAVA_INT, JAVA_INT));
+        try {
+            int $r = (int) $h.invokeExact(graph);
+            return $r;
         } catch (Throwable $t) {
             throw fail($t);
         }
@@ -29968,6 +30740,54 @@ public final class R {
      */
     public static void Rnode_graph_set_removed_callback(int graph, RNodeGraphItemCallback callback) {
         Rnode_graph_set_removed_callback(graph, callback, (MemorySegment) null);
+    }
+
+    private static MethodHandle Rnode_graph_set_group_changed_callback$;
+
+    /**
+     * Called for each group the user moved or resized, when the button is released; the nodes that moved with it are told as usual.
+     */
+    public static void Rnode_graph_set_group_changed_callback(int graph, RNodeGraphItemCallback callback, MemorySegment user_data) {
+        MethodHandle $h = Rnode_graph_set_group_changed_callback$;
+        if ($h == null) Rnode_graph_set_group_changed_callback$ = $h = find("Rnode_graph_set_group_changed_callback", FunctionDescriptor.ofVoid(JAVA_INT, ADDRESS, ADDRESS));
+        try {
+            $h.invokeExact(graph, upcall(callback), (MemorySegment) (user_data == null ? MemorySegment.NULL : user_data));
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    /**
+     * Called for each group the user moved or resized, when the button is released; the nodes that moved with it are told as usual.
+     */
+    public static void Rnode_graph_set_group_changed_callback(int graph, RNodeGraphItemCallback callback) {
+        Rnode_graph_set_group_changed_callback(graph, callback, (MemorySegment) null);
+    }
+
+    private static MethodHandle Rnode_graph_set_group_removed_callback$;
+
+    /**
+     * Called when the user deletes a selected group (the Delete key),
+     * before it is removed. Without this callback the Delete key leaves the
+     * groups.
+     */
+    public static void Rnode_graph_set_group_removed_callback(int graph, RNodeGraphItemCallback callback, MemorySegment user_data) {
+        MethodHandle $h = Rnode_graph_set_group_removed_callback$;
+        if ($h == null) Rnode_graph_set_group_removed_callback$ = $h = find("Rnode_graph_set_group_removed_callback", FunctionDescriptor.ofVoid(JAVA_INT, ADDRESS, ADDRESS));
+        try {
+            $h.invokeExact(graph, upcall(callback), (MemorySegment) (user_data == null ? MemorySegment.NULL : user_data));
+        } catch (Throwable $t) {
+            throw fail($t);
+        }
+    }
+
+    /**
+     * Called when the user deletes a selected group (the Delete key),
+     * before it is removed. Without this callback the Delete key leaves the
+     * groups.
+     */
+    public static void Rnode_graph_set_group_removed_callback(int graph, RNodeGraphItemCallback callback) {
+        Rnode_graph_set_group_removed_callback(graph, callback, (MemorySegment) null);
     }
 
     private static MethodHandle Rnode_graph_set_activated_callback$;

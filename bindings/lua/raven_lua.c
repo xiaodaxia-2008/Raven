@@ -511,6 +511,8 @@ typedef struct rl_table {
 	int (*Rlabel_get_markdown)(Rid);
 	void (*Rlabel_set_mermaid)(Rid, int);
 	int (*Rlabel_get_mermaid)(Rid);
+	void (*Rlabel_set_code_copy)(Rid, int);
+	int (*Rlabel_get_code_copy)(Rid);
 	void (*Rlabel_set_link_callback)(Rid, RLabelLinkCallback, void*);
 	const char* (*Rlabel_get_plain_text)(Rid);
 	void (*Rlabel_set_selectable)(Rid, int);
@@ -557,6 +559,36 @@ typedef struct rl_table {
 	void (*Rimage_set_loop_count)(Rid, int);
 	int (*Rimage_get_loop_count)(Rid);
 	void (*Rimage_set_finished_callback)(Rid, RImageFinishedCallback, void*);
+	Rid (*Rlottie_view_create)(void);
+	int (*Rlottie_view_load_file)(Rid, const char*);
+	int (*Rlottie_view_load_data)(Rid, const void*, size_t);
+	int (*Rlottie_view_is_loaded)(Rid);
+	const char* (*Rlottie_view_get_error)(Rid);
+	const char* (*Rlottie_view_get_name)(Rid);
+	void (*Rlottie_view_play)(Rid);
+	void (*Rlottie_view_pause)(Rid);
+	void (*Rlottie_view_stop)(Rid);
+	int (*Rlottie_view_is_playing)(Rid);
+	void (*Rlottie_view_set_autoplay)(Rid, int);
+	void (*Rlottie_view_set_frame)(Rid, double);
+	double (*Rlottie_view_get_frame)(Rid);
+	void (*Rlottie_view_set_progress)(Rid, double);
+	double (*Rlottie_view_get_progress)(Rid);
+	void (*Rlottie_view_set_loop)(Rid, int);
+	int (*Rlottie_view_get_loop)(Rid);
+	void (*Rlottie_view_set_speed)(Rid, float);
+	float (*Rlottie_view_get_speed)(Rid);
+	void (*Rlottie_view_set_segment)(Rid, double, double);
+	void (*Rlottie_view_get_segment)(Rid, double*, double*);
+	double (*Rlottie_view_get_frame_count)(Rid);
+	float (*Rlottie_view_get_frame_rate)(Rid);
+	double (*Rlottie_view_get_duration)(Rid);
+	void (*Rlottie_view_get_size)(Rid, float*, float*);
+	void (*Rlottie_view_set_stretch)(Rid, RStretch);
+	void (*Rlottie_view_set_callback)(Rid, RLottieCallback, void*);
+	uint8_t* (*Rlottie_view_render)(Rid, double, int, int);
+	uint8_t* (*Rlottie_render)(const void*, size_t, double, int, int);
+	int (*Rlottie_get_info)(const void*, size_t, float*, float*, float*, double*);
 	void (*Rtext_input_set_text)(Rid, const char*);
 	const char* (*Rtext_input_get_text)(Rid);
 	void (*Rtext_input_set_placeholder)(Rid, const char*);
@@ -1206,6 +1238,7 @@ typedef struct rl_table {
 	void (*Rtext_editor_set_search)(Rid, const char*, Ruint);
 	const char* (*Rtext_editor_get_search)(Rid);
 	Ruint (*Rtext_editor_get_search_flags)(Rid);
+	const char* (*Rtext_editor_get_search_error)(Rid);
 	int (*Rtext_editor_find_next)(Rid);
 	int (*Rtext_editor_find_previous)(Rid);
 	int (*Rtext_editor_get_match_count)(Rid);
@@ -1446,12 +1479,25 @@ typedef struct rl_table {
 	int (*Rnode_graph_get_link_output)(Rid, int);
 	int (*Rnode_graph_get_link_input)(Rid, int);
 	int (*Rnode_graph_get_input_link)(Rid, int);
+	int (*Rnode_graph_add_group)(Rid, const char*, float, float, float, float);
+	void (*Rnode_graph_remove_group)(Rid, int);
+	int (*Rnode_graph_get_group_count)(Rid);
+	int (*Rnode_graph_get_group)(Rid, int);
+	void (*Rnode_graph_set_group_title)(Rid, int, const char*);
+	const char* (*Rnode_graph_get_group_title)(Rid, int);
+	void (*Rnode_graph_set_group_rect)(Rid, int, float, float, float, float);
+	void (*Rnode_graph_get_group_rect)(Rid, int, float*, float*, float*, float*);
+	void (*Rnode_graph_set_group_color)(Rid, int, float, float, float);
+	int (*Rnode_graph_is_group_selected)(Rid, int);
+	int (*Rnode_graph_get_group_at)(Rid, float, float);
 	void (*Rnode_graph_set_view)(Rid, float, float, float);
 	void (*Rnode_graph_get_view)(Rid, float*, float*, float*);
 	void (*Rnode_graph_to_canvas)(Rid, float, float, float*, float*);
 	void (*Rnode_graph_from_canvas)(Rid, float, float, float*, float*);
 	void (*Rnode_graph_frame_all)(Rid);
 	void (*Rnode_graph_set_grid_visible)(Rid, int);
+	void (*Rnode_graph_set_minimap)(Rid, int);
+	int (*Rnode_graph_get_minimap)(Rid);
 	void (*Rnode_graph_set_flow_visible)(Rid, int);
 	void (*Rnode_graph_set_read_only)(Rid, int);
 	void (*Rnode_graph_set_preset)(Rid, RVisualPreset);
@@ -1467,6 +1513,8 @@ typedef struct rl_table {
 	void (*Rnode_graph_set_moved_callback)(Rid, RNodeGraphItemCallback, void*);
 	void (*Rnode_graph_set_selection_callback)(Rid, RNodeGraphItemCallback, void*);
 	void (*Rnode_graph_set_removed_callback)(Rid, RNodeGraphItemCallback, void*);
+	void (*Rnode_graph_set_group_changed_callback)(Rid, RNodeGraphItemCallback, void*);
+	void (*Rnode_graph_set_group_removed_callback)(Rid, RNodeGraphItemCallback, void*);
 	void (*Rnode_graph_set_activated_callback)(Rid, RNodeGraphItemCallback, void*);
 	void (*Rnode_graph_set_context_callback)(Rid, RNodeGraphContextCallback, void*);
 	void (*Rnode_graph_set_canvas_activated_callback)(Rid, RNodeGraphPointCallback, void*);
@@ -2307,6 +2355,8 @@ static const struct {
 	{"Rlabel_get_markdown", offsetof(rl_table, Rlabel_get_markdown)},
 	{"Rlabel_set_mermaid", offsetof(rl_table, Rlabel_set_mermaid)},
 	{"Rlabel_get_mermaid", offsetof(rl_table, Rlabel_get_mermaid)},
+	{"Rlabel_set_code_copy", offsetof(rl_table, Rlabel_set_code_copy)},
+	{"Rlabel_get_code_copy", offsetof(rl_table, Rlabel_get_code_copy)},
 	{"Rlabel_set_link_callback", offsetof(rl_table, Rlabel_set_link_callback)},
 	{"Rlabel_get_plain_text", offsetof(rl_table, Rlabel_get_plain_text)},
 	{"Rlabel_set_selectable", offsetof(rl_table, Rlabel_set_selectable)},
@@ -2353,6 +2403,36 @@ static const struct {
 	{"Rimage_set_loop_count", offsetof(rl_table, Rimage_set_loop_count)},
 	{"Rimage_get_loop_count", offsetof(rl_table, Rimage_get_loop_count)},
 	{"Rimage_set_finished_callback", offsetof(rl_table, Rimage_set_finished_callback)},
+	{"Rlottie_view_create", offsetof(rl_table, Rlottie_view_create)},
+	{"Rlottie_view_load_file", offsetof(rl_table, Rlottie_view_load_file)},
+	{"Rlottie_view_load_data", offsetof(rl_table, Rlottie_view_load_data)},
+	{"Rlottie_view_is_loaded", offsetof(rl_table, Rlottie_view_is_loaded)},
+	{"Rlottie_view_get_error", offsetof(rl_table, Rlottie_view_get_error)},
+	{"Rlottie_view_get_name", offsetof(rl_table, Rlottie_view_get_name)},
+	{"Rlottie_view_play", offsetof(rl_table, Rlottie_view_play)},
+	{"Rlottie_view_pause", offsetof(rl_table, Rlottie_view_pause)},
+	{"Rlottie_view_stop", offsetof(rl_table, Rlottie_view_stop)},
+	{"Rlottie_view_is_playing", offsetof(rl_table, Rlottie_view_is_playing)},
+	{"Rlottie_view_set_autoplay", offsetof(rl_table, Rlottie_view_set_autoplay)},
+	{"Rlottie_view_set_frame", offsetof(rl_table, Rlottie_view_set_frame)},
+	{"Rlottie_view_get_frame", offsetof(rl_table, Rlottie_view_get_frame)},
+	{"Rlottie_view_set_progress", offsetof(rl_table, Rlottie_view_set_progress)},
+	{"Rlottie_view_get_progress", offsetof(rl_table, Rlottie_view_get_progress)},
+	{"Rlottie_view_set_loop", offsetof(rl_table, Rlottie_view_set_loop)},
+	{"Rlottie_view_get_loop", offsetof(rl_table, Rlottie_view_get_loop)},
+	{"Rlottie_view_set_speed", offsetof(rl_table, Rlottie_view_set_speed)},
+	{"Rlottie_view_get_speed", offsetof(rl_table, Rlottie_view_get_speed)},
+	{"Rlottie_view_set_segment", offsetof(rl_table, Rlottie_view_set_segment)},
+	{"Rlottie_view_get_segment", offsetof(rl_table, Rlottie_view_get_segment)},
+	{"Rlottie_view_get_frame_count", offsetof(rl_table, Rlottie_view_get_frame_count)},
+	{"Rlottie_view_get_frame_rate", offsetof(rl_table, Rlottie_view_get_frame_rate)},
+	{"Rlottie_view_get_duration", offsetof(rl_table, Rlottie_view_get_duration)},
+	{"Rlottie_view_get_size", offsetof(rl_table, Rlottie_view_get_size)},
+	{"Rlottie_view_set_stretch", offsetof(rl_table, Rlottie_view_set_stretch)},
+	{"Rlottie_view_set_callback", offsetof(rl_table, Rlottie_view_set_callback)},
+	{"Rlottie_view_render", offsetof(rl_table, Rlottie_view_render)},
+	{"Rlottie_render", offsetof(rl_table, Rlottie_render)},
+	{"Rlottie_get_info", offsetof(rl_table, Rlottie_get_info)},
 	{"Rtext_input_set_text", offsetof(rl_table, Rtext_input_set_text)},
 	{"Rtext_input_get_text", offsetof(rl_table, Rtext_input_get_text)},
 	{"Rtext_input_set_placeholder", offsetof(rl_table, Rtext_input_set_placeholder)},
@@ -3002,6 +3082,7 @@ static const struct {
 	{"Rtext_editor_set_search", offsetof(rl_table, Rtext_editor_set_search)},
 	{"Rtext_editor_get_search", offsetof(rl_table, Rtext_editor_get_search)},
 	{"Rtext_editor_get_search_flags", offsetof(rl_table, Rtext_editor_get_search_flags)},
+	{"Rtext_editor_get_search_error", offsetof(rl_table, Rtext_editor_get_search_error)},
 	{"Rtext_editor_find_next", offsetof(rl_table, Rtext_editor_find_next)},
 	{"Rtext_editor_find_previous", offsetof(rl_table, Rtext_editor_find_previous)},
 	{"Rtext_editor_get_match_count", offsetof(rl_table, Rtext_editor_get_match_count)},
@@ -3242,12 +3323,25 @@ static const struct {
 	{"Rnode_graph_get_link_output", offsetof(rl_table, Rnode_graph_get_link_output)},
 	{"Rnode_graph_get_link_input", offsetof(rl_table, Rnode_graph_get_link_input)},
 	{"Rnode_graph_get_input_link", offsetof(rl_table, Rnode_graph_get_input_link)},
+	{"Rnode_graph_add_group", offsetof(rl_table, Rnode_graph_add_group)},
+	{"Rnode_graph_remove_group", offsetof(rl_table, Rnode_graph_remove_group)},
+	{"Rnode_graph_get_group_count", offsetof(rl_table, Rnode_graph_get_group_count)},
+	{"Rnode_graph_get_group", offsetof(rl_table, Rnode_graph_get_group)},
+	{"Rnode_graph_set_group_title", offsetof(rl_table, Rnode_graph_set_group_title)},
+	{"Rnode_graph_get_group_title", offsetof(rl_table, Rnode_graph_get_group_title)},
+	{"Rnode_graph_set_group_rect", offsetof(rl_table, Rnode_graph_set_group_rect)},
+	{"Rnode_graph_get_group_rect", offsetof(rl_table, Rnode_graph_get_group_rect)},
+	{"Rnode_graph_set_group_color", offsetof(rl_table, Rnode_graph_set_group_color)},
+	{"Rnode_graph_is_group_selected", offsetof(rl_table, Rnode_graph_is_group_selected)},
+	{"Rnode_graph_get_group_at", offsetof(rl_table, Rnode_graph_get_group_at)},
 	{"Rnode_graph_set_view", offsetof(rl_table, Rnode_graph_set_view)},
 	{"Rnode_graph_get_view", offsetof(rl_table, Rnode_graph_get_view)},
 	{"Rnode_graph_to_canvas", offsetof(rl_table, Rnode_graph_to_canvas)},
 	{"Rnode_graph_from_canvas", offsetof(rl_table, Rnode_graph_from_canvas)},
 	{"Rnode_graph_frame_all", offsetof(rl_table, Rnode_graph_frame_all)},
 	{"Rnode_graph_set_grid_visible", offsetof(rl_table, Rnode_graph_set_grid_visible)},
+	{"Rnode_graph_set_minimap", offsetof(rl_table, Rnode_graph_set_minimap)},
+	{"Rnode_graph_get_minimap", offsetof(rl_table, Rnode_graph_get_minimap)},
 	{"Rnode_graph_set_flow_visible", offsetof(rl_table, Rnode_graph_set_flow_visible)},
 	{"Rnode_graph_set_read_only", offsetof(rl_table, Rnode_graph_set_read_only)},
 	{"Rnode_graph_set_preset", offsetof(rl_table, Rnode_graph_set_preset)},
@@ -3263,6 +3357,8 @@ static const struct {
 	{"Rnode_graph_set_moved_callback", offsetof(rl_table, Rnode_graph_set_moved_callback)},
 	{"Rnode_graph_set_selection_callback", offsetof(rl_table, Rnode_graph_set_selection_callback)},
 	{"Rnode_graph_set_removed_callback", offsetof(rl_table, Rnode_graph_set_removed_callback)},
+	{"Rnode_graph_set_group_changed_callback", offsetof(rl_table, Rnode_graph_set_group_changed_callback)},
+	{"Rnode_graph_set_group_removed_callback", offsetof(rl_table, Rnode_graph_set_group_removed_callback)},
 	{"Rnode_graph_set_activated_callback", offsetof(rl_table, Rnode_graph_set_activated_callback)},
 	{"Rnode_graph_set_context_callback", offsetof(rl_table, Rnode_graph_set_context_callback)},
 	{"Rnode_graph_set_canvas_activated_callback", offsetof(rl_table, Rnode_graph_set_canvas_activated_callback)},
@@ -6909,6 +7005,34 @@ static void rl_t_RImageFinishedCallback(Rid a0, void* a1) {
 	c.a0 = a0;
 	if (!rl_cb_enter(cb)) return;
 	rl_run(cb, rl_k_RImageFinishedCallback, &c);
+	rl_cb_leave(cb);
+}
+
+typedef struct rl_c_RLottieCallback {
+	rl_cb* cb;
+	Rid a0;
+	RLottieEvent a1;
+} rl_c_RLottieCallback;
+
+static int rl_k_RLottieCallback(lua_State* L) {
+	rl_c_RLottieCallback* c = (rl_c_RLottieCallback*)lua_touserdata(L, 1);
+	luaL_checkstack(L, 11, "raven");
+	if (!rl_push_fn(L, c->cb, 0)) return 0;
+	rl_push_u32(L, (uint32_t)c->a0);
+	lua_pushinteger(L, (lua_Integer)c->a1);
+	rl_push_user(L, c->cb);
+	lua_call(L, 3, 0);
+	return 0;
+}
+
+static void rl_t_RLottieCallback(Rid a0, RLottieEvent a1, void* a2) {
+	rl_cb* cb = (rl_cb*)a2;
+	rl_c_RLottieCallback c;
+	c.cb = cb;
+	c.a0 = a0;
+	c.a1 = a1;
+	if (!rl_cb_enter(cb)) return;
+	rl_run(cb, rl_k_RLottieCallback, &c);
 	rl_cb_leave(cb);
 }
 
@@ -16010,6 +16134,32 @@ static int rl_w_Rlabel_get_mermaid(lua_State* L) {
 	return results_;
 }
 
+static int rl_w_Rlabel_set_code_copy(lua_State* L) {
+	uint32_t a0;
+	int a1;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 2);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_int(L, 2, NULL);
+	RL(Rlabel_set_code_copy)((Rid)a0, (int)a1);
+	return results_;
+}
+
+static int rl_w_Rlabel_get_code_copy(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	{
+		int value_ = RL(Rlabel_get_code_copy)((Rid)a0);
+		lua_pushinteger(L, (lua_Integer)value_);
+		results_++;
+	}
+	return results_;
+}
+
 static int rl_w_Rlabel_set_link_callback(lua_State* L) {
 	uint32_t a0;
 	void* a2;
@@ -16651,6 +16801,464 @@ static int rl_w_Rimage_set_finished_callback(lua_State* L) {
 	return results_;
 }
 
+static int rl_w_Rlottie_view_create(lua_State* L) {
+	int results_ = 0;
+	(void)L;
+	{
+		Rid value_ = RL(Rlottie_view_create)();
+		rl_push_u32(L, (uint32_t)value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rlottie_view_load_file(lua_State* L) {
+	uint32_t a0;
+	const char* a1;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 2);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_str(L, 2, NULL);
+	{
+		int value_ = RL(Rlottie_view_load_file)((Rid)a0, a1);
+		lua_pushinteger(L, (lua_Integer)value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rlottie_view_load_data(lua_State* L) {
+	uint32_t a0;
+	const char* a1;
+	size_t a1_size;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 3);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_lstr(L, 2, &a1_size, NULL);
+	a1_size = rl_size_opt(L, 3, a1_size);
+	{
+		int value_ = RL(Rlottie_view_load_data)((Rid)a0, (const void*)a1, a1_size);
+		lua_pushinteger(L, (lua_Integer)value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rlottie_view_is_loaded(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	{
+		int value_ = RL(Rlottie_view_is_loaded)((Rid)a0);
+		lua_pushinteger(L, (lua_Integer)value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rlottie_view_get_error(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	{
+		const char* value_ = RL(Rlottie_view_get_error)((Rid)a0);
+		rl_push_text(L, value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rlottie_view_get_name(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	{
+		const char* value_ = RL(Rlottie_view_get_name)((Rid)a0);
+		rl_push_text(L, value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rlottie_view_play(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	RL(Rlottie_view_play)((Rid)a0);
+	return results_;
+}
+
+static int rl_w_Rlottie_view_pause(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	RL(Rlottie_view_pause)((Rid)a0);
+	return results_;
+}
+
+static int rl_w_Rlottie_view_stop(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	RL(Rlottie_view_stop)((Rid)a0);
+	return results_;
+}
+
+static int rl_w_Rlottie_view_is_playing(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	{
+		int value_ = RL(Rlottie_view_is_playing)((Rid)a0);
+		lua_pushinteger(L, (lua_Integer)value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rlottie_view_set_autoplay(lua_State* L) {
+	uint32_t a0;
+	int a1;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 2);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_int(L, 2, NULL);
+	RL(Rlottie_view_set_autoplay)((Rid)a0, (int)a1);
+	return results_;
+}
+
+static int rl_w_Rlottie_view_set_frame(lua_State* L) {
+	uint32_t a0;
+	double a1;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 2);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_number(L, 2, NULL);
+	RL(Rlottie_view_set_frame)((Rid)a0, (double)a1);
+	return results_;
+}
+
+static int rl_w_Rlottie_view_get_frame(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	{
+		double value_ = RL(Rlottie_view_get_frame)((Rid)a0);
+		lua_pushnumber(L, (lua_Number)value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rlottie_view_set_progress(lua_State* L) {
+	uint32_t a0;
+	double a1;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 2);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_number(L, 2, NULL);
+	RL(Rlottie_view_set_progress)((Rid)a0, (double)a1);
+	return results_;
+}
+
+static int rl_w_Rlottie_view_get_progress(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	{
+		double value_ = RL(Rlottie_view_get_progress)((Rid)a0);
+		lua_pushnumber(L, (lua_Number)value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rlottie_view_set_loop(lua_State* L) {
+	uint32_t a0;
+	int a1;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 2);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_int(L, 2, NULL);
+	RL(Rlottie_view_set_loop)((Rid)a0, (int)a1);
+	return results_;
+}
+
+static int rl_w_Rlottie_view_get_loop(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	{
+		int value_ = RL(Rlottie_view_get_loop)((Rid)a0);
+		lua_pushinteger(L, (lua_Integer)value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rlottie_view_set_speed(lua_State* L) {
+	uint32_t a0;
+	float a1;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 2);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = (float)rl_number(L, 2, NULL);
+	RL(Rlottie_view_set_speed)((Rid)a0, (float)a1);
+	return results_;
+}
+
+static int rl_w_Rlottie_view_get_speed(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	{
+		float value_ = RL(Rlottie_view_get_speed)((Rid)a0);
+		lua_pushnumber(L, (lua_Number)value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rlottie_view_set_segment(lua_State* L) {
+	uint32_t a0;
+	double a1;
+	double a2;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 3);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_number(L, 2, NULL);
+	a2 = rl_number(L, 3, NULL);
+	RL(Rlottie_view_set_segment)((Rid)a0, (double)a1, (double)a2);
+	return results_;
+}
+
+static int rl_w_Rlottie_view_get_segment(lua_State* L) {
+	uint32_t a0;
+	double a1;
+	double a2;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	memset(&a1, 0, sizeof(a1));
+	memset(&a2, 0, sizeof(a2));
+	RL(Rlottie_view_get_segment)((Rid)a0, &a1, &a2);
+	luaL_checkstack(L, 4, "raven");
+	lua_pushnumber(L, (lua_Number)a1);
+	results_++;
+	lua_pushnumber(L, (lua_Number)a2);
+	results_++;
+	return results_;
+}
+
+static int rl_w_Rlottie_view_get_frame_count(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	{
+		double value_ = RL(Rlottie_view_get_frame_count)((Rid)a0);
+		lua_pushnumber(L, (lua_Number)value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rlottie_view_get_frame_rate(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	{
+		float value_ = RL(Rlottie_view_get_frame_rate)((Rid)a0);
+		lua_pushnumber(L, (lua_Number)value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rlottie_view_get_duration(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	{
+		double value_ = RL(Rlottie_view_get_duration)((Rid)a0);
+		lua_pushnumber(L, (lua_Number)value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rlottie_view_get_size(lua_State* L) {
+	uint32_t a0;
+	float a1;
+	float a2;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	memset(&a1, 0, sizeof(a1));
+	memset(&a2, 0, sizeof(a2));
+	RL(Rlottie_view_get_size)((Rid)a0, &a1, &a2);
+	luaL_checkstack(L, 4, "raven");
+	lua_pushnumber(L, (lua_Number)a1);
+	results_++;
+	lua_pushnumber(L, (lua_Number)a2);
+	results_++;
+	return results_;
+}
+
+static int rl_w_Rlottie_view_set_stretch(lua_State* L) {
+	uint32_t a0;
+	int a1;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 2);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_enum(L, 2, NULL);
+	RL(Rlottie_view_set_stretch)((Rid)a0, (RStretch)a1);
+	return results_;
+}
+
+static int rl_w_Rlottie_view_set_callback(lua_State* L) {
+	uint32_t a0;
+	void* a2;
+	rl_cb* cb_ = NULL;
+	void* n0_;
+	int k0_;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 3);
+	a0 = rl_u32(L, 1, NULL);
+	k0_ = rl_callback_arg(L, 2, &n0_);
+	a2 = lua_touserdata(L, 3);
+	if ((k0_ == RL_CALLBACK_FUNCTION) && RL(Rwidget_is_valid)(a0)) {
+		cb_ = rl_cb_new(L, 2, 0, 3);
+	}
+	RL(Rlottie_view_set_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RLottieCallback)rl_t_RLottieCallback : (RLottieCallback)n0_, cb_ ? (void*)cb_ : a2);
+	rl_bind(a0, RL_OWNER_WIDGET, 32, NULL, cb_);
+	return results_;
+}
+
+static int rl_w_Rlottie_view_render(lua_State* L) {
+	uint32_t a0;
+	double a1;
+	int a2;
+	int a3;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 4);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_number(L, 2, NULL);
+	a2 = rl_int(L, 3, NULL);
+	a3 = rl_int(L, 4, NULL);
+	{
+		uint8_t* value_ = RL(Rlottie_view_render)((Rid)a0, (double)a1, (int)a2, (int)a3);
+		if (value_) {
+			lua_pushlstring(L, (const char*)value_, (a2 > 0 && a3 > 0 ? (size_t)a2 * (size_t)a3 * 4 : 0));
+			RL(Rpixels_free)(value_);
+		} else {
+			lua_pushnil(L);
+		}
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rlottie_render(lua_State* L) {
+	const char* a0;
+	size_t a0_size;
+	double a2;
+	int a3;
+	int a4;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 5);
+	a0 = rl_lstr(L, 1, &a0_size, NULL);
+	a0_size = rl_size_opt(L, 2, a0_size);
+	a2 = rl_number(L, 3, NULL);
+	a3 = rl_int(L, 4, NULL);
+	a4 = rl_int(L, 5, NULL);
+	{
+		uint8_t* value_ = RL(Rlottie_render)((const void*)a0, a0_size, (double)a2, (int)a3, (int)a4);
+		if (value_) {
+			lua_pushlstring(L, (const char*)value_, (a3 > 0 && a4 > 0 ? (size_t)a3 * (size_t)a4 * 4 : 0));
+			RL(Rpixels_free)(value_);
+		} else {
+			lua_pushnil(L);
+		}
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rlottie_get_info(lua_State* L) {
+	const char* a0;
+	size_t a0_size;
+	float a2;
+	float a3;
+	float a4;
+	double a5;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 2);
+	a0 = rl_lstr(L, 1, &a0_size, NULL);
+	a0_size = rl_size_opt(L, 2, a0_size);
+	memset(&a2, 0, sizeof(a2));
+	memset(&a3, 0, sizeof(a3));
+	memset(&a4, 0, sizeof(a4));
+	memset(&a5, 0, sizeof(a5));
+	{
+		int value_ = RL(Rlottie_get_info)((const void*)a0, a0_size, &a2, &a3, &a4, &a5);
+		lua_pushinteger(L, (lua_Integer)value_);
+		results_++;
+	}
+	luaL_checkstack(L, 6, "raven");
+	lua_pushnumber(L, (lua_Number)a2);
+	results_++;
+	lua_pushnumber(L, (lua_Number)a3);
+	results_++;
+	lua_pushnumber(L, (lua_Number)a4);
+	results_++;
+	lua_pushnumber(L, (lua_Number)a5);
+	results_++;
+	return results_;
+}
+
 static int rl_w_Rtext_input_set_text(lua_State* L) {
 	uint32_t a0;
 	const char* a1;
@@ -16831,7 +17439,7 @@ static int rl_w_Rtext_input_set_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtext_input_set_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTextChangedCallback)rl_t_RTextChangedCallback : (RTextChangedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 32, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 33, NULL, cb_);
 	return results_;
 }
 
@@ -16851,7 +17459,7 @@ static int rl_w_Rtext_input_set_committed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtext_input_set_committed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTextChangedCallback)rl_t_RTextChangedCallback : (RTextChangedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 33, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 34, NULL, cb_);
 	return results_;
 }
 
@@ -17174,7 +17782,7 @@ static int rl_w_Rspin_box_set_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rspin_box_set_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RSpinBoxChangedCallback)rl_t_RSpinBoxChangedCallback : (RSpinBoxChangedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 34, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 35, NULL, cb_);
 	return results_;
 }
 
@@ -17276,7 +17884,7 @@ static int rl_w_Rcombo_box_set_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rcombo_box_set_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RComboBoxChangedCallback)rl_t_RComboBoxChangedCallback : (RComboBoxChangedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 35, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 36, NULL, cb_);
 	return results_;
 }
 
@@ -17374,7 +17982,7 @@ static int rl_w_Rcombo_box_set_text_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rcombo_box_set_text_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RComboBoxTextCallback)rl_t_RComboBoxTextCallback : (RComboBoxTextCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 36, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 37, NULL, cb_);
 	return results_;
 }
 
@@ -17516,7 +18124,7 @@ static int rl_w_Rlist_view_set_virtual_items(lua_State* L) {
 		cb_ = rl_cb_new(L, 3, 0, 4);
 	}
 	RL(Rlist_view_set_virtual_items)((Rid)a0, (int)a1, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RListItemTextCallback)rl_t_RListItemTextCallback : (RListItemTextCallback)n0_, cb_ ? (void*)cb_ : a3);
-	rl_bind(a0, RL_OWNER_WIDGET, 37, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 38, NULL, cb_);
 	return results_;
 }
 
@@ -17536,7 +18144,7 @@ static int rl_w_Rlist_view_set_item_color_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rlist_view_set_item_color_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RListItemColorCallback)rl_t_RListItemColorCallback : (RListItemColorCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 38, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 39, NULL, cb_);
 	return results_;
 }
 
@@ -17594,7 +18202,7 @@ static int rl_w_Rlist_view_set_selection_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rlist_view_set_selection_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RListEventCallback)rl_t_RListEventCallback : (RListEventCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 39, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 40, NULL, cb_);
 	return results_;
 }
 
@@ -17614,7 +18222,7 @@ static int rl_w_Rlist_view_set_activated_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rlist_view_set_activated_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RListEventCallback)rl_t_RListEventCallback : (RListEventCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 40, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 41, NULL, cb_);
 	return results_;
 }
 
@@ -17864,7 +18472,7 @@ static int rl_w_Rtree_view_set_selection_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtree_view_set_selection_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTreeEventCallback)rl_t_RTreeEventCallback : (RTreeEventCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 41, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 42, NULL, cb_);
 	return results_;
 }
 
@@ -17884,7 +18492,7 @@ static int rl_w_Rtree_view_set_activated_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtree_view_set_activated_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTreeEventCallback)rl_t_RTreeEventCallback : (RTreeEventCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 42, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 43, NULL, cb_);
 	return results_;
 }
 
@@ -18032,7 +18640,7 @@ static int rl_w_Rtree_view_set_context_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtree_view_set_context_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTreeContextCallback)rl_t_RTreeContextCallback : (RTreeContextCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 43, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 44, NULL, cb_);
 	return results_;
 }
 
@@ -18340,7 +18948,7 @@ static int rl_w_Rmenu_item_set_clicked_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rmenu_item_set_clicked_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RMenuItemClickedCallback)rl_t_RMenuItemClickedCallback : (RMenuItemClickedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 44, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 45, NULL, cb_);
 	return results_;
 }
 
@@ -18388,7 +18996,7 @@ static int rl_w_Rtile_view_set_items(lua_State* L) {
 		cb_ = rl_cb_new(L, 3, 0, 4);
 	}
 	RL(Rtile_view_set_items)((Rid)a0, (int)a1, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTileItemCallback)rl_t_RTileItemCallback : (RTileItemCallback)n0_, cb_ ? (void*)cb_ : a3);
-	rl_bind(a0, RL_OWNER_WIDGET, 45, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 46, NULL, cb_);
 	return results_;
 }
 
@@ -18474,7 +19082,7 @@ static int rl_w_Rtile_view_set_sections(lua_State* L) {
 		cb_ = rl_cb_new(L, 3, 0, 4);
 	}
 	RL(Rtile_view_set_sections)((Rid)a0, (int)a1, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTileSectionCallback)rl_t_RTileSectionCallback : (RTileSectionCallback)n0_, cb_ ? (void*)cb_ : a3);
-	rl_bind(a0, RL_OWNER_WIDGET, 46, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 47, NULL, cb_);
 	return results_;
 }
 
@@ -18572,7 +19180,7 @@ static int rl_w_Rtile_view_set_section_toggled_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtile_view_set_section_toggled_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTileEventCallback)rl_t_RTileEventCallback : (RTileEventCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 47, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 48, NULL, cb_);
 	return results_;
 }
 
@@ -18742,7 +19350,7 @@ static int rl_w_Rtile_view_set_drag_data_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtile_view_set_drag_data_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTileDragDataCallback)rl_t_RTileDragDataCallback : (RTileDragDataCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 48, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 49, NULL, cb_);
 	return results_;
 }
 
@@ -18762,7 +19370,7 @@ static int rl_w_Rtile_view_set_drag_out_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtile_view_set_drag_out_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTileEventCallback)rl_t_RTileEventCallback : (RTileEventCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 49, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 50, NULL, cb_);
 	return results_;
 }
 
@@ -18782,7 +19390,7 @@ static int rl_w_Rtile_view_set_selection_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtile_view_set_selection_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTileEventCallback)rl_t_RTileEventCallback : (RTileEventCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 50, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 51, NULL, cb_);
 	return results_;
 }
 
@@ -18802,7 +19410,7 @@ static int rl_w_Rtile_view_set_activated_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtile_view_set_activated_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTileEventCallback)rl_t_RTileEventCallback : (RTileEventCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 51, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 52, NULL, cb_);
 	return results_;
 }
 
@@ -18822,7 +19430,7 @@ static int rl_w_Rtile_view_set_context_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtile_view_set_context_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTileContextCallback)rl_t_RTileContextCallback : (RTileContextCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 52, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 53, NULL, cb_);
 	return results_;
 }
 
@@ -19074,7 +19682,7 @@ static int rl_w_Rtable_set_virtual_rows(lua_State* L) {
 		cb_ = rl_cb_new(L, 3, 0, 4);
 	}
 	RL(Rtable_set_virtual_rows)((Rid)a0, (int)a1, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTableCellTextCallback)rl_t_RTableCellTextCallback : (RTableCellTextCallback)n0_, cb_ ? (void*)cb_ : a3);
-	rl_bind(a0, RL_OWNER_WIDGET, 53, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 54, NULL, cb_);
 	return results_;
 }
 
@@ -19094,7 +19702,7 @@ static int rl_w_Rtable_set_cell_color_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtable_set_cell_color_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTableCellColorCallback)rl_t_RTableCellColorCallback : (RTableCellColorCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 54, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 55, NULL, cb_);
 	return results_;
 }
 
@@ -19439,7 +20047,7 @@ static int rl_w_Rtable_set_selection_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtable_set_selection_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTableEventCallback)rl_t_RTableEventCallback : (RTableEventCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 55, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 56, NULL, cb_);
 	return results_;
 }
 
@@ -19459,7 +20067,7 @@ static int rl_w_Rtable_set_activated_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtable_set_activated_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTableEventCallback)rl_t_RTableEventCallback : (RTableEventCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 56, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 57, NULL, cb_);
 	return results_;
 }
 
@@ -19479,7 +20087,7 @@ static int rl_w_Rtable_set_sort_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtable_set_sort_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTableSortCallback)rl_t_RTableSortCallback : (RTableSortCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 57, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 58, NULL, cb_);
 	return results_;
 }
 
@@ -19529,7 +20137,7 @@ static int rl_w_Rtable_set_cell_edited_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtable_set_cell_edited_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTableCellEditedCallback)rl_t_RTableCellEditedCallback : (RTableCellEditedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 58, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 59, NULL, cb_);
 	return results_;
 }
 
@@ -20055,7 +20663,7 @@ static int rl_w_Rtree_table_set_expanded_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtree_table_set_expanded_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTreeTableExpandCallback)rl_t_RTreeTableExpandCallback : (RTreeTableExpandCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 59, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 60, NULL, cb_);
 	return results_;
 }
 
@@ -20084,7 +20692,7 @@ static int rl_w_Rtree_table_set_virtual(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 3, 6);
 	}
 	RL(Rtree_table_set_virtual)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTreeTableChildCountCallback)rl_t_RTreeTableChildCountCallback : (RTreeTableChildCountCallback)n0_, cb_ && k1_ == RL_CALLBACK_FUNCTION ? (RTreeTableChildCallback)rl_t_RTreeTableChildCallback : (RTreeTableChildCallback)n1_, cb_ && k2_ == RL_CALLBACK_FUNCTION ? (RTreeTableHasChildrenCallback)rl_t_RTreeTableHasChildrenCallback : (RTreeTableHasChildrenCallback)n2_, cb_ && k3_ == RL_CALLBACK_FUNCTION ? (RTreeTableNodeTextCallback)rl_t_RTreeTableNodeTextCallback : (RTreeTableNodeTextCallback)n3_, cb_ ? (void*)cb_ : a5);
-	rl_bind(a0, RL_OWNER_WIDGET, 60, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 61, NULL, cb_);
 	return results_;
 }
 
@@ -20104,7 +20712,7 @@ static int rl_w_Rtree_table_set_icon_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtree_table_set_icon_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTreeTableNodeIconCallback)rl_t_RTreeTableNodeIconCallback : (RTreeTableNodeIconCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 61, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 62, NULL, cb_);
 	return results_;
 }
 
@@ -20299,7 +20907,7 @@ static int rl_w_Rdate_picker_set_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rdate_picker_set_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RDateChangedCallback)rl_t_RDateChangedCallback : (RDateChangedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 62, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 63, NULL, cb_);
 	return results_;
 }
 
@@ -20491,7 +21099,7 @@ static int rl_w_Rdate_picker_set_selection_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rdate_picker_set_selection_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RDateSelectionCallback)rl_t_RDateSelectionCallback : (RDateSelectionCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 63, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 64, NULL, cb_);
 	return results_;
 }
 
@@ -20674,7 +21282,7 @@ static int rl_w_Rtime_picker_set_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtime_picker_set_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTimeChangedCallback)rl_t_RTimeChangedCallback : (RTimeChangedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 64, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 65, NULL, cb_);
 	return results_;
 }
 
@@ -20991,7 +21599,7 @@ static int rl_w_Rtoast_set_action_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtoast_set_action_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RToastCallback)rl_t_RToastCallback : (RToastCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 65, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 66, NULL, cb_);
 	return results_;
 }
 
@@ -21081,7 +21689,7 @@ static int rl_w_Rbreadcrumb_set_clicked_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rbreadcrumb_set_clicked_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RBreadcrumbCallback)rl_t_RBreadcrumbCallback : (RBreadcrumbCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 66, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 67, NULL, cb_);
 	return results_;
 }
 
@@ -21189,7 +21797,7 @@ static int rl_w_Rrating_set_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rrating_set_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RRatingChangedCallback)rl_t_RRatingChangedCallback : (RRatingChangedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 67, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 68, NULL, cb_);
 	return results_;
 }
 
@@ -21273,7 +21881,7 @@ static int rl_w_Rpagination_set_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rpagination_set_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RPageChangedCallback)rl_t_RPageChangedCallback : (RPageChangedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 68, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 69, NULL, cb_);
 	return results_;
 }
 
@@ -22096,7 +22704,7 @@ static int rl_w_Rplot_set_view_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rplot_set_view_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RPlotViewCallback)rl_t_RPlotViewCallback : (RPlotViewCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 69, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 70, NULL, cb_);
 	return results_;
 }
 
@@ -22116,7 +22724,7 @@ static int rl_w_Rplot_set_drag_line_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rplot_set_drag_line_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RPlotDragLineCallback)rl_t_RPlotDragLineCallback : (RPlotDragLineCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 70, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 71, NULL, cb_);
 	return results_;
 }
 
@@ -22136,7 +22744,7 @@ static int rl_w_Rplot_set_series_toggled_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rplot_set_series_toggled_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RPlotSeriesCallback)rl_t_RPlotSeriesCallback : (RPlotSeriesCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 71, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 72, NULL, cb_);
 	return results_;
 }
 
@@ -22478,7 +23086,7 @@ static int rl_w_Rchart_set_slice_clicked_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rchart_set_slice_clicked_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RChartSliceCallback)rl_t_RChartSliceCallback : (RChartSliceCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 72, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 73, NULL, cb_);
 	return results_;
 }
 
@@ -22767,7 +23375,7 @@ static int rl_w_Rchart_set_cell_clicked_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rchart_set_cell_clicked_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RChartCellCallback)rl_t_RChartCellCallback : (RChartCellCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 73, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 74, NULL, cb_);
 	return results_;
 }
 
@@ -23085,7 +23693,7 @@ static int rl_w_Rpdf_view_set_page_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rpdf_view_set_page_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RPdfPageChangedCallback)rl_t_RPdfPageChangedCallback : (RPdfPageChangedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 74, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 75, NULL, cb_);
 	return results_;
 }
 
@@ -23308,7 +23916,7 @@ static int rl_w_Rcarousel_set_page_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rcarousel_set_page_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RCarouselPageChangedCallback)rl_t_RCarouselPageChangedCallback : (RCarouselPageChangedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 75, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 76, NULL, cb_);
 	return results_;
 }
 
@@ -23515,7 +24123,7 @@ static int rl_w_Rmap_view_set_tile_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rmap_view_set_tile_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RMapTileCallback)rl_t_RMapTileCallback : (RMapTileCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 76, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 77, NULL, cb_);
 	return results_;
 }
 
@@ -23535,7 +24143,7 @@ static int rl_w_Rmap_view_set_tile_cancel_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rmap_view_set_tile_cancel_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RMapTileCallback)rl_t_RMapTileCallback : (RMapTileCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 77, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 78, NULL, cb_);
 	return results_;
 }
 
@@ -23829,7 +24437,7 @@ static int rl_w_Rmap_view_set_marker_clicked_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rmap_view_set_marker_clicked_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RMapMarkerCallback)rl_t_RMapMarkerCallback : (RMapMarkerCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 78, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 79, NULL, cb_);
 	return results_;
 }
 
@@ -23849,7 +24457,7 @@ static int rl_w_Rmap_view_set_view_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rmap_view_set_view_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RMapViewCallback)rl_t_RMapViewCallback : (RMapViewCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 79, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 80, NULL, cb_);
 	return results_;
 }
 
@@ -24081,7 +24689,7 @@ static int rl_w_Rsystem_web_view_run_javascript(lua_State* L) {
 		cb_ = rl_cb_new(L, 3, 0, 4);
 	}
 	RL(Rsystem_web_view_run_javascript)((Rid)a0, a1, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RSystemWebViewResultCallback)rl_t_RSystemWebViewResultCallback : (RSystemWebViewResultCallback)n0_, cb_ ? (void*)cb_ : a3);
-	rl_bind(a0, RL_OWNER_WIDGET, 80, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 81, NULL, cb_);
 	return results_;
 }
 
@@ -24101,7 +24709,7 @@ static int rl_w_Rsystem_web_view_set_message_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rsystem_web_view_set_message_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RSystemWebViewMessageCallback)rl_t_RSystemWebViewMessageCallback : (RSystemWebViewMessageCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 81, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 82, NULL, cb_);
 	return results_;
 }
 
@@ -24121,7 +24729,7 @@ static int rl_w_Rsystem_web_view_set_event_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rsystem_web_view_set_event_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RSystemWebViewEventCallback)rl_t_RSystemWebViewEventCallback : (RSystemWebViewEventCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 82, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 83, NULL, cb_);
 	return results_;
 }
 
@@ -24535,7 +25143,7 @@ static int rl_w_Rmedia_player_set_event_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rmedia_player_set_event_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RMediaEventCallback)rl_t_RMediaEventCallback : (RMediaEventCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 83, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 84, NULL, cb_);
 	return results_;
 }
 
@@ -24727,7 +25335,7 @@ static int rl_w_Rvideo_view_set_fullscreen_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rvideo_view_set_fullscreen_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RVideoViewFullscreenCallback)rl_t_RVideoViewFullscreenCallback : (RVideoViewFullscreenCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 84, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 85, NULL, cb_);
 	return results_;
 }
 
@@ -25904,7 +26512,7 @@ static int rl_w_Rtext_editor_set_zoom_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtext_editor_set_zoom_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTextEditorZoomCallback)rl_t_RTextEditorZoomCallback : (RTextEditorZoomCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 85, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 86, NULL, cb_);
 	return results_;
 }
 
@@ -26153,7 +26761,7 @@ static int rl_w_Rtext_editor_set_completion_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtext_editor_set_completion_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RCompletionCallback)rl_t_RCompletionCallback : (RCompletionCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 86, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 87, NULL, cb_);
 	return results_;
 }
 
@@ -26271,7 +26879,7 @@ static int rl_w_Rtext_editor_set_hover_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtext_editor_set_hover_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTextEditorHoverCallback)rl_t_RTextEditorHoverCallback : (RTextEditorHoverCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 87, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 88, NULL, cb_);
 	return results_;
 }
 
@@ -26312,6 +26920,20 @@ static int rl_w_Rtext_editor_get_search_flags(lua_State* L) {
 	{
 		Ruint value_ = RL(Rtext_editor_get_search_flags)((Rid)a0);
 		rl_push_u32(L, (uint32_t)value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rtext_editor_get_search_error(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	{
+		const char* value_ = RL(Rtext_editor_get_search_error)((Rid)a0);
+		rl_push_text(L, value_);
 		results_++;
 	}
 	return results_;
@@ -26566,7 +27188,7 @@ static int rl_w_Rtext_editor_set_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtext_editor_set_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTextEditorChangedCallback)rl_t_RTextEditorChangedCallback : (RTextEditorChangedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 88, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 89, NULL, cb_);
 	return results_;
 }
 
@@ -27164,7 +27786,7 @@ static int rl_w_Rrich_text_editor_set_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rrich_text_editor_set_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RRichTextChangedCallback)rl_t_RRichTextChangedCallback : (RRichTextChangedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 89, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 90, NULL, cb_);
 	return results_;
 }
 
@@ -27184,7 +27806,7 @@ static int rl_w_Rrich_text_editor_set_selection_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rrich_text_editor_set_selection_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RRichTextChangedCallback)rl_t_RRichTextChangedCallback : (RRichTextChangedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 90, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 91, NULL, cb_);
 	return results_;
 }
 
@@ -27204,7 +27826,7 @@ static int rl_w_Rrich_text_editor_set_link_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rrich_text_editor_set_link_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RRichTextLinkCallback)rl_t_RRichTextLinkCallback : (RRichTextLinkCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 91, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 92, NULL, cb_);
 	return results_;
 }
 
@@ -27545,7 +28167,7 @@ static int rl_w_Rdock_area_set_close_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rdock_area_set_close_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RDockCloseCallback)rl_t_RDockCloseCallback : (RDockCloseCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 92, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 93, NULL, cb_);
 	return results_;
 }
 
@@ -27605,7 +28227,7 @@ static int rl_w_Rdock_area_set_float_window(lua_State* L) {
 		cb_ = rl_cb_new(L, 3, 0, 4);
 	}
 	RL(Rdock_area_set_float_window)((Rid)a0, (Ruint)a1, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RDockFloatWindowCallback)rl_t_RDockFloatWindowCallback : (RDockFloatWindowCallback)n0_, cb_ ? (void*)cb_ : a3);
-	rl_bind(a0, RL_OWNER_WIDGET, 93, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 94, NULL, cb_);
 	return results_;
 }
 
@@ -27673,7 +28295,7 @@ static int rl_w_Rdock_area_set_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rdock_area_set_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RDockChangedCallback)rl_t_RDockChangedCallback : (RDockChangedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 94, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 95, NULL, cb_);
 	return results_;
 }
 
@@ -27818,7 +28440,7 @@ static int rl_w_Risland_set_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Risland_set_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RIslandChangedCallback)rl_t_RIslandChangedCallback : (RIslandChangedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 95, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 96, NULL, cb_);
 	return results_;
 }
 
@@ -28042,7 +28664,7 @@ static int rl_w_Rtray_set_clicked_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtray_set_clicked_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTrayClickedCallback)rl_t_RTrayClickedCallback : (RTrayClickedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_PLAIN, 96, NULL, cb_);
+	rl_bind(a0, RL_OWNER_PLAIN, 97, NULL, cb_);
 	return results_;
 }
 
@@ -28326,7 +28948,7 @@ static int rl_w_Rcolor_picker_set_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rcolor_picker_set_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RColorChangedCallback)rl_t_RColorChangedCallback : (RColorChangedCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 97, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 98, NULL, cb_);
 	return results_;
 }
 
@@ -29190,7 +29812,7 @@ static int rl_w_Rtimeline_set_time_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtimeline_set_time_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTimelineTimeCallback)rl_t_RTimelineTimeCallback : (RTimelineTimeCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 98, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 99, NULL, cb_);
 	return results_;
 }
 
@@ -29210,7 +29832,7 @@ static int rl_w_Rtimeline_set_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtimeline_set_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTimelineItemCallback)rl_t_RTimelineItemCallback : (RTimelineItemCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 99, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 100, NULL, cb_);
 	return results_;
 }
 
@@ -29230,7 +29852,7 @@ static int rl_w_Rtimeline_set_selection_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtimeline_set_selection_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTimelineItemCallback)rl_t_RTimelineItemCallback : (RTimelineItemCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 100, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 101, NULL, cb_);
 	return results_;
 }
 
@@ -29250,7 +29872,7 @@ static int rl_w_Rtimeline_set_activated_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtimeline_set_activated_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTimelineItemCallback)rl_t_RTimelineItemCallback : (RTimelineItemCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 101, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 102, NULL, cb_);
 	return results_;
 }
 
@@ -29270,7 +29892,7 @@ static int rl_w_Rtimeline_set_removed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rtimeline_set_removed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RTimelineItemCallback)rl_t_RTimelineItemCallback : (RTimelineItemCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 102, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 103, NULL, cb_);
 	return results_;
 }
 
@@ -29960,6 +30582,203 @@ static int rl_w_Rnode_graph_get_input_link(lua_State* L) {
 	return results_;
 }
 
+static int rl_w_Rnode_graph_add_group(lua_State* L) {
+	uint32_t a0;
+	const char* a1;
+	float a2;
+	float a3;
+	float a4;
+	float a5;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 6);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_str(L, 2, NULL);
+	a2 = (float)rl_number(L, 3, NULL);
+	a3 = (float)rl_number(L, 4, NULL);
+	a4 = (float)rl_number(L, 5, NULL);
+	a5 = (float)rl_number(L, 6, NULL);
+	{
+		int value_ = RL(Rnode_graph_add_group)((Rid)a0, a1, (float)a2, (float)a3, (float)a4, (float)a5);
+		lua_pushinteger(L, (lua_Integer)value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rnode_graph_remove_group(lua_State* L) {
+	uint32_t a0;
+	int a1;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 2);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_int(L, 2, NULL);
+	RL(Rnode_graph_remove_group)((Rid)a0, (int)a1);
+	return results_;
+}
+
+static int rl_w_Rnode_graph_get_group_count(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	{
+		int value_ = RL(Rnode_graph_get_group_count)((Rid)a0);
+		lua_pushinteger(L, (lua_Integer)value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rnode_graph_get_group(lua_State* L) {
+	uint32_t a0;
+	int a1;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 2);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_int(L, 2, NULL);
+	{
+		int value_ = RL(Rnode_graph_get_group)((Rid)a0, (int)a1);
+		lua_pushinteger(L, (lua_Integer)value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rnode_graph_set_group_title(lua_State* L) {
+	uint32_t a0;
+	int a1;
+	const char* a2;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 3);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_int(L, 2, NULL);
+	a2 = rl_str(L, 3, NULL);
+	RL(Rnode_graph_set_group_title)((Rid)a0, (int)a1, a2);
+	return results_;
+}
+
+static int rl_w_Rnode_graph_get_group_title(lua_State* L) {
+	uint32_t a0;
+	int a1;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 2);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_int(L, 2, NULL);
+	{
+		const char* value_ = RL(Rnode_graph_get_group_title)((Rid)a0, (int)a1);
+		rl_push_text(L, value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rnode_graph_set_group_rect(lua_State* L) {
+	uint32_t a0;
+	int a1;
+	float a2;
+	float a3;
+	float a4;
+	float a5;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 6);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_int(L, 2, NULL);
+	a2 = (float)rl_number(L, 3, NULL);
+	a3 = (float)rl_number(L, 4, NULL);
+	a4 = (float)rl_number(L, 5, NULL);
+	a5 = (float)rl_number(L, 6, NULL);
+	RL(Rnode_graph_set_group_rect)((Rid)a0, (int)a1, (float)a2, (float)a3, (float)a4, (float)a5);
+	return results_;
+}
+
+static int rl_w_Rnode_graph_get_group_rect(lua_State* L) {
+	uint32_t a0;
+	int a1;
+	float a2;
+	float a3;
+	float a4;
+	float a5;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 2);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_int(L, 2, NULL);
+	memset(&a2, 0, sizeof(a2));
+	memset(&a3, 0, sizeof(a3));
+	memset(&a4, 0, sizeof(a4));
+	memset(&a5, 0, sizeof(a5));
+	RL(Rnode_graph_get_group_rect)((Rid)a0, (int)a1, &a2, &a3, &a4, &a5);
+	luaL_checkstack(L, 6, "raven");
+	lua_pushnumber(L, (lua_Number)a2);
+	results_++;
+	lua_pushnumber(L, (lua_Number)a3);
+	results_++;
+	lua_pushnumber(L, (lua_Number)a4);
+	results_++;
+	lua_pushnumber(L, (lua_Number)a5);
+	results_++;
+	return results_;
+}
+
+static int rl_w_Rnode_graph_set_group_color(lua_State* L) {
+	uint32_t a0;
+	int a1;
+	float a2;
+	float a3;
+	float a4;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 5);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_int(L, 2, NULL);
+	a2 = (float)rl_number(L, 3, NULL);
+	a3 = (float)rl_number(L, 4, NULL);
+	a4 = (float)rl_number(L, 5, NULL);
+	RL(Rnode_graph_set_group_color)((Rid)a0, (int)a1, (float)a2, (float)a3, (float)a4);
+	return results_;
+}
+
+static int rl_w_Rnode_graph_is_group_selected(lua_State* L) {
+	uint32_t a0;
+	int a1;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 2);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_int(L, 2, NULL);
+	{
+		int value_ = RL(Rnode_graph_is_group_selected)((Rid)a0, (int)a1);
+		lua_pushinteger(L, (lua_Integer)value_);
+		results_++;
+	}
+	return results_;
+}
+
+static int rl_w_Rnode_graph_get_group_at(lua_State* L) {
+	uint32_t a0;
+	float a1;
+	float a2;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 3);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = (float)rl_number(L, 2, NULL);
+	a2 = (float)rl_number(L, 3, NULL);
+	{
+		int value_ = RL(Rnode_graph_get_group_at)((Rid)a0, (float)a1, (float)a2);
+		lua_pushinteger(L, (lua_Integer)value_);
+		results_++;
+	}
+	return results_;
+}
+
 static int rl_w_Rnode_graph_set_view(lua_State* L) {
 	uint32_t a0;
 	float a1;
@@ -30064,6 +30883,32 @@ static int rl_w_Rnode_graph_set_grid_visible(lua_State* L) {
 	a0 = rl_u32(L, 1, NULL);
 	a1 = rl_int(L, 2, NULL);
 	RL(Rnode_graph_set_grid_visible)((Rid)a0, (int)a1);
+	return results_;
+}
+
+static int rl_w_Rnode_graph_set_minimap(lua_State* L) {
+	uint32_t a0;
+	int a1;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 2);
+	a0 = rl_u32(L, 1, NULL);
+	a1 = rl_int(L, 2, NULL);
+	RL(Rnode_graph_set_minimap)((Rid)a0, (int)a1);
+	return results_;
+}
+
+static int rl_w_Rnode_graph_get_minimap(lua_State* L) {
+	uint32_t a0;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 1);
+	a0 = rl_u32(L, 1, NULL);
+	{
+		int value_ = RL(Rnode_graph_get_minimap)((Rid)a0);
+		lua_pushinteger(L, (lua_Integer)value_);
+		results_++;
+	}
 	return results_;
 }
 
@@ -30203,7 +31048,7 @@ static int rl_w_Rnode_graph_set_connect_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rnode_graph_set_connect_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RNodeGraphConnectCallback)rl_t_RNodeGraphConnectCallback : (RNodeGraphConnectCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 103, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 104, NULL, cb_);
 	return results_;
 }
 
@@ -30223,7 +31068,7 @@ static int rl_w_Rnode_graph_set_linked_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rnode_graph_set_linked_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RNodeGraphItemCallback)rl_t_RNodeGraphItemCallback : (RNodeGraphItemCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 104, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 105, NULL, cb_);
 	return results_;
 }
 
@@ -30243,7 +31088,7 @@ static int rl_w_Rnode_graph_set_unlinked_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rnode_graph_set_unlinked_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RNodeGraphItemCallback)rl_t_RNodeGraphItemCallback : (RNodeGraphItemCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 105, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 106, NULL, cb_);
 	return results_;
 }
 
@@ -30263,7 +31108,7 @@ static int rl_w_Rnode_graph_set_moved_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rnode_graph_set_moved_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RNodeGraphItemCallback)rl_t_RNodeGraphItemCallback : (RNodeGraphItemCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 106, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 107, NULL, cb_);
 	return results_;
 }
 
@@ -30283,7 +31128,7 @@ static int rl_w_Rnode_graph_set_selection_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rnode_graph_set_selection_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RNodeGraphItemCallback)rl_t_RNodeGraphItemCallback : (RNodeGraphItemCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 107, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 108, NULL, cb_);
 	return results_;
 }
 
@@ -30303,7 +31148,47 @@ static int rl_w_Rnode_graph_set_removed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rnode_graph_set_removed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RNodeGraphItemCallback)rl_t_RNodeGraphItemCallback : (RNodeGraphItemCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 108, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 109, NULL, cb_);
+	return results_;
+}
+
+static int rl_w_Rnode_graph_set_group_changed_callback(lua_State* L) {
+	uint32_t a0;
+	void* a2;
+	rl_cb* cb_ = NULL;
+	void* n0_;
+	int k0_;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 3);
+	a0 = rl_u32(L, 1, NULL);
+	k0_ = rl_callback_arg(L, 2, &n0_);
+	a2 = lua_touserdata(L, 3);
+	if ((k0_ == RL_CALLBACK_FUNCTION) && RL(Rwidget_is_valid)(a0)) {
+		cb_ = rl_cb_new(L, 2, 0, 3);
+	}
+	RL(Rnode_graph_set_group_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RNodeGraphItemCallback)rl_t_RNodeGraphItemCallback : (RNodeGraphItemCallback)n0_, cb_ ? (void*)cb_ : a2);
+	rl_bind(a0, RL_OWNER_WIDGET, 110, NULL, cb_);
+	return results_;
+}
+
+static int rl_w_Rnode_graph_set_group_removed_callback(lua_State* L) {
+	uint32_t a0;
+	void* a2;
+	rl_cb* cb_ = NULL;
+	void* n0_;
+	int k0_;
+	int results_ = 0;
+	(void)L;
+	lua_settop(L, 3);
+	a0 = rl_u32(L, 1, NULL);
+	k0_ = rl_callback_arg(L, 2, &n0_);
+	a2 = lua_touserdata(L, 3);
+	if ((k0_ == RL_CALLBACK_FUNCTION) && RL(Rwidget_is_valid)(a0)) {
+		cb_ = rl_cb_new(L, 2, 0, 3);
+	}
+	RL(Rnode_graph_set_group_removed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RNodeGraphItemCallback)rl_t_RNodeGraphItemCallback : (RNodeGraphItemCallback)n0_, cb_ ? (void*)cb_ : a2);
+	rl_bind(a0, RL_OWNER_WIDGET, 111, NULL, cb_);
 	return results_;
 }
 
@@ -30323,7 +31208,7 @@ static int rl_w_Rnode_graph_set_activated_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rnode_graph_set_activated_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RNodeGraphItemCallback)rl_t_RNodeGraphItemCallback : (RNodeGraphItemCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 109, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 112, NULL, cb_);
 	return results_;
 }
 
@@ -30343,7 +31228,7 @@ static int rl_w_Rnode_graph_set_context_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rnode_graph_set_context_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RNodeGraphContextCallback)rl_t_RNodeGraphContextCallback : (RNodeGraphContextCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 110, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 113, NULL, cb_);
 	return results_;
 }
 
@@ -30363,7 +31248,7 @@ static int rl_w_Rnode_graph_set_canvas_activated_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rnode_graph_set_canvas_activated_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RNodeGraphPointCallback)rl_t_RNodeGraphPointCallback : (RNodeGraphPointCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 111, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 114, NULL, cb_);
 	return results_;
 }
 
@@ -30383,7 +31268,7 @@ static int rl_w_Rnode_graph_set_wire_dropped_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rnode_graph_set_wire_dropped_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RNodeGraphPointCallback)rl_t_RNodeGraphPointCallback : (RNodeGraphPointCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 112, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 115, NULL, cb_);
 	return results_;
 }
 
@@ -30403,7 +31288,7 @@ static int rl_w_Rnode_graph_set_pin_clicked_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rnode_graph_set_pin_clicked_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RNodeGraphPointCallback)rl_t_RNodeGraphPointCallback : (RNodeGraphPointCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 113, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 116, NULL, cb_);
 	return results_;
 }
 
@@ -31104,7 +31989,7 @@ static int rl_w_Rblock_editor_set_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rblock_editor_set_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RBlockEditorCallback)rl_t_RBlockEditorCallback : (RBlockEditorCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 114, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 117, NULL, cb_);
 	return results_;
 }
 
@@ -31124,7 +32009,7 @@ static int rl_w_Rblock_editor_set_clicked_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rblock_editor_set_clicked_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RBlockEditorCallback)rl_t_RBlockEditorCallback : (RBlockEditorCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 115, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 118, NULL, cb_);
 	return results_;
 }
 
@@ -31144,7 +32029,7 @@ static int rl_w_Rblock_editor_set_context_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rblock_editor_set_context_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RBlockEditorContextCallback)rl_t_RBlockEditorContextCallback : (RBlockEditorContextCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 116, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 119, NULL, cb_);
 	return results_;
 }
 
@@ -31785,7 +32670,7 @@ static int rl_w_Rdiff_view_set_line_clicked_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rdiff_view_set_line_clicked_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RDiffViewLineCallback)rl_t_RDiffViewLineCallback : (RDiffViewLineCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 117, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 120, NULL, cb_);
 	return results_;
 }
 
@@ -32188,13 +33073,13 @@ static int rl_w_Rdialog_open(lua_State* L) {
 	a1 = rl_u32(L, 2, NULL);
 	k0_ = rl_callback_arg(L, 3, &n0_);
 	a3 = lua_touserdata(L, 4);
-	if ((k0_ == RL_CALLBACK_FUNCTION) && RL(Rwindow_is_valid)(a0) && RL(Rwidget_is_valid)(a1) && !rl_dialog_pending(a1, 118)) {
+	if ((k0_ == RL_CALLBACK_FUNCTION) && RL(Rwindow_is_valid)(a0) && RL(Rwidget_is_valid)(a1) && !rl_dialog_pending(a1, 121)) {
 		cb_ = rl_cb_new(L, 3, 0, 4);
 	}
 	RL(Rdialog_open)((Rid)a0, (Rid)a1, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RDialogClosedCallback)rl_t_RDialogClosedCallback : (RDialogClosedCallback)n0_, cb_ ? (void*)cb_ : a3);
 	if (cb_) {
 		cb_->once = 1;
-		rl_bind(a1, RL_OWNER_WIDGET, 118, NULL, cb_);
+		rl_bind(a1, RL_OWNER_WIDGET, 121, NULL, cb_);
 	}
 	return results_;
 }
@@ -32249,7 +33134,7 @@ static int rl_w_Rpopup_open(lua_State* L) {
 		cb_ = rl_cb_new(L, 5, 0, 6);
 	}
 	RL(Rpopup_open)((Rid)a0, (Rid)a1, (float)a2, (float)a3, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RDialogClosedCallback)rl_t_RDialogClosedCallback : (RDialogClosedCallback)n0_, cb_ ? (void*)cb_ : a5);
-	rl_bind(a0, RL_OWNER_WIDGET, 119, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 122, NULL, cb_);
 	return results_;
 }
 
@@ -32699,7 +33584,7 @@ static int rl_w_Rfile_browser_set_accepted_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rfile_browser_set_accepted_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RFileBrowserCallback)rl_t_RFileBrowserCallback : (RFileBrowserCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 120, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 123, NULL, cb_);
 	return results_;
 }
 
@@ -32719,7 +33604,7 @@ static int rl_w_Rfile_browser_set_cancelled_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rfile_browser_set_cancelled_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RFileBrowserCallback)rl_t_RFileBrowserCallback : (RFileBrowserCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 121, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 124, NULL, cb_);
 	return results_;
 }
 
@@ -32739,7 +33624,7 @@ static int rl_w_Rfile_browser_set_selection_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rfile_browser_set_selection_changed_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RFileBrowserCallback)rl_t_RFileBrowserCallback : (RFileBrowserCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 122, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 125, NULL, cb_);
 	return results_;
 }
 
@@ -32786,7 +33671,7 @@ static int rl_w_Rnotification_set_fallback(lua_State* L) {
 		cb_ = rl_cb_new(L, 1, 0, 2);
 	}
 	RL(Rnotification_set_fallback)(cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RNotificationFallback)rl_t_RNotificationFallback : (RNotificationFallback)n0_, cb_ ? (void*)cb_ : a1);
-	rl_bind(RL_KEY_APPLICATION, RL_OWNER_PLAIN, 123, NULL, cb_);
+	rl_bind(RL_KEY_APPLICATION, RL_OWNER_PLAIN, 126, NULL, cb_);
 	return results_;
 }
 
@@ -32804,7 +33689,7 @@ static int rl_w_Rnotification_set_clicked_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 1, 0, 2);
 	}
 	RL(Rnotification_set_clicked_callback)(cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RNotificationClickedCallback)rl_t_RNotificationClickedCallback : (RNotificationClickedCallback)n0_, cb_ ? (void*)cb_ : a1);
-	rl_bind(RL_KEY_APPLICATION, RL_OWNER_PLAIN, 124, NULL, cb_);
+	rl_bind(RL_KEY_APPLICATION, RL_OWNER_PLAIN, 127, NULL, cb_);
 	return results_;
 }
 
@@ -32852,7 +33737,7 @@ static int rl_w_Rnotification_set_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 1, 0, 2);
 	}
 	RL(Rnotification_set_callback)(cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RNotificationCallback)rl_t_RNotificationCallback : (RNotificationCallback)n0_, cb_ ? (void*)cb_ : a1);
-	rl_bind(RL_KEY_APPLICATION, RL_OWNER_PLAIN, 125, NULL, cb_);
+	rl_bind(RL_KEY_APPLICATION, RL_OWNER_PLAIN, 128, NULL, cb_);
 	return results_;
 }
 
@@ -33211,7 +34096,7 @@ static int rl_w_Rdevice_set_restored_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 1, 0, 2);
 	}
 	RL(Rdevice_set_restored_callback)(cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RDeviceRestoredCallback)rl_t_RDeviceRestoredCallback : (RDeviceRestoredCallback)n0_, cb_ ? (void*)cb_ : a1);
-	rl_bind(RL_KEY_APPLICATION, RL_OWNER_PLAIN, 134, NULL, cb_);
+	rl_bind(RL_KEY_APPLICATION, RL_OWNER_PLAIN, 137, NULL, cb_);
 	return results_;
 }
 
@@ -33342,7 +34227,7 @@ static int rl_w_Rviewport_set_resize_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rviewport_set_resize_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RViewportResizeCallback)rl_t_RViewportResizeCallback : (RViewportResizeCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 135, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 138, NULL, cb_);
 	return results_;
 }
 
@@ -33374,7 +34259,7 @@ static int rl_w_Rcustom_set_paint_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rcustom_set_paint_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RPaintCallback)rl_t_RPaintCallback : (RPaintCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 136, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 139, NULL, cb_);
 	return results_;
 }
 
@@ -33394,7 +34279,7 @@ static int rl_w_Rcustom_set_measure_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rcustom_set_measure_callback)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RMeasureCallback)rl_t_RMeasureCallback : (RMeasureCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 137, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 140, NULL, cb_);
 	return results_;
 }
 
@@ -34156,7 +35041,7 @@ static int rl_w_Rxml_set_reload_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 1, 0, 2);
 	}
 	RL(Rxml_set_reload_callback)(cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RXmlReloadCallback)rl_t_RXmlReloadCallback : (RXmlReloadCallback)n0_, cb_ ? (void*)cb_ : a1);
-	rl_bind(RL_KEY_APPLICATION, RL_OWNER_PLAIN, 138, NULL, cb_);
+	rl_bind(RL_KEY_APPLICATION, RL_OWNER_PLAIN, 141, NULL, cb_);
 	return results_;
 }
 
@@ -34277,7 +35162,7 @@ static int rl_w_Rxml_register_tag(lua_State* L) {
 			rl_cb_release(cb_);
 			cb_ = NULL;
 		}
-		if (a0 && a0[0]) rl_bind(rl_name_key(a0), RL_OWNER_PLAIN, 139, a0, cb_);
+		if (a0 && a0[0]) rl_bind(rl_name_key(a0), RL_OWNER_PLAIN, 142, a0, cb_);
 		lua_pushinteger(L, (lua_Integer)value_);
 		results_++;
 	}
@@ -34291,7 +35176,7 @@ static int rl_w_Rxml_unregister_tag(lua_State* L) {
 	lua_settop(L, 1);
 	a0 = rl_str(L, 1, NULL);
 	RL(Rxml_unregister_tag)(a0);
-	if (a0 && a0[0]) rl_bind(rl_name_key(a0), RL_OWNER_PLAIN, 139, a0, NULL);
+	if (a0 && a0[0]) rl_bind(rl_name_key(a0), RL_OWNER_PLAIN, 142, a0, NULL);
 	return results_;
 }
 
@@ -35122,7 +36007,7 @@ static int rl_w_Rscript_set_log_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 1, 0, 2);
 	}
 	RL(Rscript_set_log_callback)(cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RScriptLogCallback)rl_t_RScriptLogCallback : (RScriptLogCallback)n0_, cb_ ? (void*)cb_ : a1);
-	rl_bind(RL_KEY_APPLICATION, RL_OWNER_PLAIN, 140, NULL, cb_);
+	rl_bind(RL_KEY_APPLICATION, RL_OWNER_PLAIN, 143, NULL, cb_);
 	return results_;
 }
 
@@ -35140,7 +36025,7 @@ static int rl_w_Rscript_set_diagnostic_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 1, 0, 2);
 	}
 	RL(Rscript_set_diagnostic_callback)(cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RScriptDiagnosticCallback)rl_t_RScriptDiagnosticCallback : (RScriptDiagnosticCallback)n0_, cb_ ? (void*)cb_ : a1);
-	rl_bind(RL_KEY_APPLICATION, RL_OWNER_PLAIN, 141, NULL, cb_);
+	rl_bind(RL_KEY_APPLICATION, RL_OWNER_PLAIN, 144, NULL, cb_);
 	return results_;
 }
 
@@ -35291,7 +36176,7 @@ static int rl_w_Rlocale_set_changed_callback(lua_State* L) {
 		cb_ = rl_cb_new(L, 1, 0, 2);
 	}
 	RL(Rlocale_set_changed_callback)(cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RLocaleChangedCallback)rl_t_RLocaleChangedCallback : (RLocaleChangedCallback)n0_, cb_ ? (void*)cb_ : a1);
-	rl_bind(RL_KEY_APPLICATION, RL_OWNER_PLAIN, 142, NULL, cb_);
+	rl_bind(RL_KEY_APPLICATION, RL_OWNER_PLAIN, 145, NULL, cb_);
 	return results_;
 }
 
@@ -35881,7 +36766,7 @@ static int rl_w_Rwidget_set_accessible_action(lua_State* L) {
 		cb_ = rl_cb_new(L, 2, 0, 3);
 	}
 	RL(Rwidget_set_accessible_action)((Rid)a0, cb_ && k0_ == RL_CALLBACK_FUNCTION ? (RAccessiblePressCallback)rl_t_RAccessiblePressCallback : (RAccessiblePressCallback)n0_, cb_ ? (void*)cb_ : a2);
-	rl_bind(a0, RL_OWNER_WIDGET, 143, NULL, cb_);
+	rl_bind(a0, RL_OWNER_WIDGET, 146, NULL, cb_);
 	return results_;
 }
 
@@ -37136,6 +38021,8 @@ static const luaL_Reg rl_functions[] = {
 	{"Rlabel_get_markdown", rl_w_Rlabel_get_markdown},
 	{"Rlabel_set_mermaid", rl_w_Rlabel_set_mermaid},
 	{"Rlabel_get_mermaid", rl_w_Rlabel_get_mermaid},
+	{"Rlabel_set_code_copy", rl_w_Rlabel_set_code_copy},
+	{"Rlabel_get_code_copy", rl_w_Rlabel_get_code_copy},
 	{"Rlabel_set_link_callback", rl_w_Rlabel_set_link_callback},
 	{"Rlabel_get_plain_text", rl_w_Rlabel_get_plain_text},
 	{"Rlabel_set_selectable", rl_w_Rlabel_set_selectable},
@@ -37182,6 +38069,36 @@ static const luaL_Reg rl_functions[] = {
 	{"Rimage_set_loop_count", rl_w_Rimage_set_loop_count},
 	{"Rimage_get_loop_count", rl_w_Rimage_get_loop_count},
 	{"Rimage_set_finished_callback", rl_w_Rimage_set_finished_callback},
+	{"Rlottie_view_create", rl_w_Rlottie_view_create},
+	{"Rlottie_view_load_file", rl_w_Rlottie_view_load_file},
+	{"Rlottie_view_load_data", rl_w_Rlottie_view_load_data},
+	{"Rlottie_view_is_loaded", rl_w_Rlottie_view_is_loaded},
+	{"Rlottie_view_get_error", rl_w_Rlottie_view_get_error},
+	{"Rlottie_view_get_name", rl_w_Rlottie_view_get_name},
+	{"Rlottie_view_play", rl_w_Rlottie_view_play},
+	{"Rlottie_view_pause", rl_w_Rlottie_view_pause},
+	{"Rlottie_view_stop", rl_w_Rlottie_view_stop},
+	{"Rlottie_view_is_playing", rl_w_Rlottie_view_is_playing},
+	{"Rlottie_view_set_autoplay", rl_w_Rlottie_view_set_autoplay},
+	{"Rlottie_view_set_frame", rl_w_Rlottie_view_set_frame},
+	{"Rlottie_view_get_frame", rl_w_Rlottie_view_get_frame},
+	{"Rlottie_view_set_progress", rl_w_Rlottie_view_set_progress},
+	{"Rlottie_view_get_progress", rl_w_Rlottie_view_get_progress},
+	{"Rlottie_view_set_loop", rl_w_Rlottie_view_set_loop},
+	{"Rlottie_view_get_loop", rl_w_Rlottie_view_get_loop},
+	{"Rlottie_view_set_speed", rl_w_Rlottie_view_set_speed},
+	{"Rlottie_view_get_speed", rl_w_Rlottie_view_get_speed},
+	{"Rlottie_view_set_segment", rl_w_Rlottie_view_set_segment},
+	{"Rlottie_view_get_segment", rl_w_Rlottie_view_get_segment},
+	{"Rlottie_view_get_frame_count", rl_w_Rlottie_view_get_frame_count},
+	{"Rlottie_view_get_frame_rate", rl_w_Rlottie_view_get_frame_rate},
+	{"Rlottie_view_get_duration", rl_w_Rlottie_view_get_duration},
+	{"Rlottie_view_get_size", rl_w_Rlottie_view_get_size},
+	{"Rlottie_view_set_stretch", rl_w_Rlottie_view_set_stretch},
+	{"Rlottie_view_set_callback", rl_w_Rlottie_view_set_callback},
+	{"Rlottie_view_render", rl_w_Rlottie_view_render},
+	{"Rlottie_render", rl_w_Rlottie_render},
+	{"Rlottie_get_info", rl_w_Rlottie_get_info},
 	{"Rtext_input_set_text", rl_w_Rtext_input_set_text},
 	{"Rtext_input_get_text", rl_w_Rtext_input_get_text},
 	{"Rtext_input_set_placeholder", rl_w_Rtext_input_set_placeholder},
@@ -37831,6 +38748,7 @@ static const luaL_Reg rl_functions[] = {
 	{"Rtext_editor_set_search", rl_w_Rtext_editor_set_search},
 	{"Rtext_editor_get_search", rl_w_Rtext_editor_get_search},
 	{"Rtext_editor_get_search_flags", rl_w_Rtext_editor_get_search_flags},
+	{"Rtext_editor_get_search_error", rl_w_Rtext_editor_get_search_error},
 	{"Rtext_editor_find_next", rl_w_Rtext_editor_find_next},
 	{"Rtext_editor_find_previous", rl_w_Rtext_editor_find_previous},
 	{"Rtext_editor_get_match_count", rl_w_Rtext_editor_get_match_count},
@@ -38071,12 +38989,25 @@ static const luaL_Reg rl_functions[] = {
 	{"Rnode_graph_get_link_output", rl_w_Rnode_graph_get_link_output},
 	{"Rnode_graph_get_link_input", rl_w_Rnode_graph_get_link_input},
 	{"Rnode_graph_get_input_link", rl_w_Rnode_graph_get_input_link},
+	{"Rnode_graph_add_group", rl_w_Rnode_graph_add_group},
+	{"Rnode_graph_remove_group", rl_w_Rnode_graph_remove_group},
+	{"Rnode_graph_get_group_count", rl_w_Rnode_graph_get_group_count},
+	{"Rnode_graph_get_group", rl_w_Rnode_graph_get_group},
+	{"Rnode_graph_set_group_title", rl_w_Rnode_graph_set_group_title},
+	{"Rnode_graph_get_group_title", rl_w_Rnode_graph_get_group_title},
+	{"Rnode_graph_set_group_rect", rl_w_Rnode_graph_set_group_rect},
+	{"Rnode_graph_get_group_rect", rl_w_Rnode_graph_get_group_rect},
+	{"Rnode_graph_set_group_color", rl_w_Rnode_graph_set_group_color},
+	{"Rnode_graph_is_group_selected", rl_w_Rnode_graph_is_group_selected},
+	{"Rnode_graph_get_group_at", rl_w_Rnode_graph_get_group_at},
 	{"Rnode_graph_set_view", rl_w_Rnode_graph_set_view},
 	{"Rnode_graph_get_view", rl_w_Rnode_graph_get_view},
 	{"Rnode_graph_to_canvas", rl_w_Rnode_graph_to_canvas},
 	{"Rnode_graph_from_canvas", rl_w_Rnode_graph_from_canvas},
 	{"Rnode_graph_frame_all", rl_w_Rnode_graph_frame_all},
 	{"Rnode_graph_set_grid_visible", rl_w_Rnode_graph_set_grid_visible},
+	{"Rnode_graph_set_minimap", rl_w_Rnode_graph_set_minimap},
+	{"Rnode_graph_get_minimap", rl_w_Rnode_graph_get_minimap},
 	{"Rnode_graph_set_flow_visible", rl_w_Rnode_graph_set_flow_visible},
 	{"Rnode_graph_set_read_only", rl_w_Rnode_graph_set_read_only},
 	{"Rnode_graph_set_preset", rl_w_Rnode_graph_set_preset},
@@ -38092,6 +39023,8 @@ static const luaL_Reg rl_functions[] = {
 	{"Rnode_graph_set_moved_callback", rl_w_Rnode_graph_set_moved_callback},
 	{"Rnode_graph_set_selection_callback", rl_w_Rnode_graph_set_selection_callback},
 	{"Rnode_graph_set_removed_callback", rl_w_Rnode_graph_set_removed_callback},
+	{"Rnode_graph_set_group_changed_callback", rl_w_Rnode_graph_set_group_changed_callback},
+	{"Rnode_graph_set_group_removed_callback", rl_w_Rnode_graph_set_group_removed_callback},
 	{"Rnode_graph_set_activated_callback", rl_w_Rnode_graph_set_activated_callback},
 	{"Rnode_graph_set_context_callback", rl_w_Rnode_graph_set_context_callback},
 	{"Rnode_graph_set_canvas_activated_callback", rl_w_Rnode_graph_set_canvas_activated_callback},
@@ -39025,6 +39958,7 @@ static const rl_constant rl_constants[] = {
 	{"R_WIDGET_TREE_TABLE", 570.0},
 	{"R_WIDGET_RICH_TEXT_EDITOR", 571.0},
 	{"R_WIDGET_VIDEO_VIEW", 572.0},
+	{"R_WIDGET_LOTTIE_VIEW", 573.0},
 	{"R_HALIGN_FILL", 576.0},
 	{"R_HALIGN_LEFT", 577.0},
 	{"R_HALIGN_CENTER", 578.0},
@@ -39149,6 +40083,8 @@ static const rl_constant rl_constants[] = {
 	{"R_MEDIA_EVENT_TIME", 3290.0},
 	{"R_MEDIA_EVENT_ENDED", 3291.0},
 	{"R_MEDIA_EVENT_ERROR", 3292.0},
+	{"R_LOTTIE_COMPLETE", 3712.0},
+	{"R_LOTTIE_LOOP", 3713.0},
 	{"R_TABLE_SELECTION_SINGLE", 3008.0},
 	{"R_TABLE_SELECTION_MULTIPLE", 3009.0},
 	{"R_TABLE_SELECTION_NONE", 3010.0},
@@ -39185,6 +40121,7 @@ static const rl_constant rl_constants[] = {
 	{"R_TOKEN_LINK", 942.0},
 	{"R_SEARCH_MATCH_CASE", 1.0},
 	{"R_SEARCH_WHOLE_WORD", 2.0},
+	{"R_SEARCH_REGEX", 4.0},
 	{"R_MARKER_ERROR", 848.0},
 	{"R_MARKER_WARNING", 849.0},
 	{"R_MARKER_INFO", 850.0},

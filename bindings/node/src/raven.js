@@ -694,8 +694,9 @@ export const RWidgetType = _enum({
 	R_WIDGET_TREE_TABLE: 570,
 	R_WIDGET_RICH_TEXT_EDITOR: 571,
 	R_WIDGET_VIDEO_VIEW: 572,
+	R_WIDGET_LOTTIE_VIEW: 573,
 });
-export const { R_WIDGET_VBOX, R_WIDGET_HBOX, R_WIDGET_GRID, R_WIDGET_UNIFORM_GRID, R_WIDGET_OVERLAY, R_WIDGET_BORDER, R_WIDGET_SIZE_BOX, R_WIDGET_SPACER, R_WIDGET_SCROLL_BOX, R_WIDGET_SPLITTER, R_WIDGET_WRAP_BOX, R_WIDGET_CANVAS, R_WIDGET_SWITCHER, R_WIDGET_TAB_VIEW, R_WIDGET_EXPANDER, R_WIDGET_LABEL, R_WIDGET_BUTTON, R_WIDGET_CHECKBOX, R_WIDGET_SLIDER, R_WIDGET_PROGRESSBAR, R_WIDGET_IMAGE, R_WIDGET_TEXT_INPUT, R_WIDGET_SPIN_BOX, R_WIDGET_COMBO_BOX, R_WIDGET_SEPARATOR, R_WIDGET_LIST_VIEW, R_WIDGET_TREE_VIEW, R_WIDGET_MENU_BAR, R_WIDGET_MENU, R_WIDGET_MENU_ITEM, R_WIDGET_VIEWPORT, R_WIDGET_CUSTOM, R_WIDGET_TEXT_EDITOR, R_WIDGET_HEADER_BAR, R_WIDGET_DOCK_AREA, R_WIDGET_ISLAND, R_WIDGET_FILE_BROWSER, R_WIDGET_BACKGROUND_BLUR, R_WIDGET_COLOR_PICKER, R_WIDGET_TIMELINE, R_WIDGET_NODE_GRAPH, R_WIDGET_TILE_VIEW, R_WIDGET_BLOCK_EDITOR, R_WIDGET_TABLE, R_WIDGET_DATE_PICKER, R_WIDGET_TIME_PICKER, R_WIDGET_TOAST, R_WIDGET_BREADCRUMB, R_WIDGET_RATING, R_WIDGET_PAGINATION, R_WIDGET_PLOT, R_WIDGET_PDF_VIEW, R_WIDGET_CHART, R_WIDGET_MAP_VIEW, R_WIDGET_CAROUSEL, R_WIDGET_SYSTEM_WEB_VIEW, R_WIDGET_DIFF_VIEW, R_WIDGET_MERMAID_VIEW, R_WIDGET_TREE_TABLE, R_WIDGET_RICH_TEXT_EDITOR, R_WIDGET_VIDEO_VIEW } = RWidgetType;
+export const { R_WIDGET_VBOX, R_WIDGET_HBOX, R_WIDGET_GRID, R_WIDGET_UNIFORM_GRID, R_WIDGET_OVERLAY, R_WIDGET_BORDER, R_WIDGET_SIZE_BOX, R_WIDGET_SPACER, R_WIDGET_SCROLL_BOX, R_WIDGET_SPLITTER, R_WIDGET_WRAP_BOX, R_WIDGET_CANVAS, R_WIDGET_SWITCHER, R_WIDGET_TAB_VIEW, R_WIDGET_EXPANDER, R_WIDGET_LABEL, R_WIDGET_BUTTON, R_WIDGET_CHECKBOX, R_WIDGET_SLIDER, R_WIDGET_PROGRESSBAR, R_WIDGET_IMAGE, R_WIDGET_TEXT_INPUT, R_WIDGET_SPIN_BOX, R_WIDGET_COMBO_BOX, R_WIDGET_SEPARATOR, R_WIDGET_LIST_VIEW, R_WIDGET_TREE_VIEW, R_WIDGET_MENU_BAR, R_WIDGET_MENU, R_WIDGET_MENU_ITEM, R_WIDGET_VIEWPORT, R_WIDGET_CUSTOM, R_WIDGET_TEXT_EDITOR, R_WIDGET_HEADER_BAR, R_WIDGET_DOCK_AREA, R_WIDGET_ISLAND, R_WIDGET_FILE_BROWSER, R_WIDGET_BACKGROUND_BLUR, R_WIDGET_COLOR_PICKER, R_WIDGET_TIMELINE, R_WIDGET_NODE_GRAPH, R_WIDGET_TILE_VIEW, R_WIDGET_BLOCK_EDITOR, R_WIDGET_TABLE, R_WIDGET_DATE_PICKER, R_WIDGET_TIME_PICKER, R_WIDGET_TOAST, R_WIDGET_BREADCRUMB, R_WIDGET_RATING, R_WIDGET_PAGINATION, R_WIDGET_PLOT, R_WIDGET_PDF_VIEW, R_WIDGET_CHART, R_WIDGET_MAP_VIEW, R_WIDGET_CAROUSEL, R_WIDGET_SYSTEM_WEB_VIEW, R_WIDGET_DIFF_VIEW, R_WIDGET_MERMAID_VIEW, R_WIDGET_TREE_TABLE, R_WIDGET_RICH_TEXT_EDITOR, R_WIDGET_VIDEO_VIEW, R_WIDGET_LOTTIE_VIEW } = RWidgetType;
 
 export const RHAlign = _enum({
 	R_HALIGN_FILL: 576,
@@ -937,6 +938,12 @@ export const RMediaEvent = _enum({
 });
 export const { R_MEDIA_EVENT_STATE, R_MEDIA_EVENT_LOADED, R_MEDIA_EVENT_TIME, R_MEDIA_EVENT_ENDED, R_MEDIA_EVENT_ERROR } = RMediaEvent;
 
+export const RLottieEvent = _enum({
+	R_LOTTIE_COMPLETE: 3712,
+	R_LOTTIE_LOOP: 3713,
+});
+export const { R_LOTTIE_COMPLETE, R_LOTTIE_LOOP } = RLottieEvent;
+
 export const RTableSelectionMode = _enum({
 	R_TABLE_SELECTION_SINGLE: 3008,
 	R_TABLE_SELECTION_MULTIPLE: 3009,
@@ -998,8 +1005,9 @@ export const { R_TOKEN_TEXT, R_TOKEN_COMMENT, R_TOKEN_STRING, R_TOKEN_NUMBER, R_
 export const RSearchFlags = _enum({
 	R_SEARCH_MATCH_CASE: 1,
 	R_SEARCH_WHOLE_WORD: 2,
+	R_SEARCH_REGEX: 4,
 });
-export const { R_SEARCH_MATCH_CASE, R_SEARCH_WHOLE_WORD } = RSearchFlags;
+export const { R_SEARCH_MATCH_CASE, R_SEARCH_WHOLE_WORD, R_SEARCH_REGEX } = RSearchFlags;
 
 export const RMarkerKind = _enum({
 	R_MARKER_ERROR: 848,
@@ -4506,6 +4514,8 @@ export const Rlabel_set_markdown = _lib.Rlabel_set_markdown;
 export const Rlabel_get_markdown = _lib.Rlabel_get_markdown;
 export const Rlabel_set_mermaid = _lib.Rlabel_set_mermaid;
 export const Rlabel_get_mermaid = _lib.Rlabel_get_mermaid;
+export const Rlabel_set_code_copy = _lib.Rlabel_set_code_copy;
+export const Rlabel_get_code_copy = _lib.Rlabel_get_code_copy;
 export const Rlabel_set_link_callback = _lib.Rlabel_set_link_callback;
 export const Rlabel_get_plain_text = _lib.Rlabel_get_plain_text;
 export const Rlabel_set_selectable = _lib.Rlabel_set_selectable;
@@ -4552,6 +4562,36 @@ export const Rimage_get_frame = _lib.Rimage_get_frame;
 export const Rimage_set_loop_count = _lib.Rimage_set_loop_count;
 export const Rimage_get_loop_count = _lib.Rimage_get_loop_count;
 export const Rimage_set_finished_callback = _lib.Rimage_set_finished_callback;
+export const Rlottie_view_create = _lib.Rlottie_view_create;
+export const Rlottie_view_load_file = _lib.Rlottie_view_load_file;
+export const Rlottie_view_load_data = _lib.Rlottie_view_load_data;
+export const Rlottie_view_is_loaded = _lib.Rlottie_view_is_loaded;
+export const Rlottie_view_get_error = _lib.Rlottie_view_get_error;
+export const Rlottie_view_get_name = _lib.Rlottie_view_get_name;
+export const Rlottie_view_play = _lib.Rlottie_view_play;
+export const Rlottie_view_pause = _lib.Rlottie_view_pause;
+export const Rlottie_view_stop = _lib.Rlottie_view_stop;
+export const Rlottie_view_is_playing = _lib.Rlottie_view_is_playing;
+export const Rlottie_view_set_autoplay = _lib.Rlottie_view_set_autoplay;
+export const Rlottie_view_set_frame = _lib.Rlottie_view_set_frame;
+export const Rlottie_view_get_frame = _lib.Rlottie_view_get_frame;
+export const Rlottie_view_set_progress = _lib.Rlottie_view_set_progress;
+export const Rlottie_view_get_progress = _lib.Rlottie_view_get_progress;
+export const Rlottie_view_set_loop = _lib.Rlottie_view_set_loop;
+export const Rlottie_view_get_loop = _lib.Rlottie_view_get_loop;
+export const Rlottie_view_set_speed = _lib.Rlottie_view_set_speed;
+export const Rlottie_view_get_speed = _lib.Rlottie_view_get_speed;
+export const Rlottie_view_set_segment = _lib.Rlottie_view_set_segment;
+export const Rlottie_view_get_segment = _lib.Rlottie_view_get_segment;
+export const Rlottie_view_get_frame_count = _lib.Rlottie_view_get_frame_count;
+export const Rlottie_view_get_frame_rate = _lib.Rlottie_view_get_frame_rate;
+export const Rlottie_view_get_duration = _lib.Rlottie_view_get_duration;
+export const Rlottie_view_get_size = _lib.Rlottie_view_get_size;
+export const Rlottie_view_set_stretch = _lib.Rlottie_view_set_stretch;
+export const Rlottie_view_set_callback = _lib.Rlottie_view_set_callback;
+export const Rlottie_view_render = _lib.Rlottie_view_render;
+export const Rlottie_render = _lib.Rlottie_render;
+export const Rlottie_get_info = _lib.Rlottie_get_info;
 export const Rtext_input_set_text = _lib.Rtext_input_set_text;
 export const Rtext_input_get_text = _lib.Rtext_input_get_text;
 export const Rtext_input_set_placeholder = _lib.Rtext_input_set_placeholder;
@@ -5221,6 +5261,7 @@ export const Rtext_editor_set_hover_callback = _lib.Rtext_editor_set_hover_callb
 export const Rtext_editor_set_search = _lib.Rtext_editor_set_search;
 export const Rtext_editor_get_search = _lib.Rtext_editor_get_search;
 export const Rtext_editor_get_search_flags = _lib.Rtext_editor_get_search_flags;
+export const Rtext_editor_get_search_error = _lib.Rtext_editor_get_search_error;
 export const Rtext_editor_find_next = _lib.Rtext_editor_find_next;
 export const Rtext_editor_find_previous = _lib.Rtext_editor_find_previous;
 export const Rtext_editor_get_match_count = _lib.Rtext_editor_get_match_count;
@@ -5463,12 +5504,25 @@ export const Rnode_graph_get_link = _lib.Rnode_graph_get_link;
 export const Rnode_graph_get_link_output = _lib.Rnode_graph_get_link_output;
 export const Rnode_graph_get_link_input = _lib.Rnode_graph_get_link_input;
 export const Rnode_graph_get_input_link = _lib.Rnode_graph_get_input_link;
+export const Rnode_graph_add_group = _lib.Rnode_graph_add_group;
+export const Rnode_graph_remove_group = _lib.Rnode_graph_remove_group;
+export const Rnode_graph_get_group_count = _lib.Rnode_graph_get_group_count;
+export const Rnode_graph_get_group = _lib.Rnode_graph_get_group;
+export const Rnode_graph_set_group_title = _lib.Rnode_graph_set_group_title;
+export const Rnode_graph_get_group_title = _lib.Rnode_graph_get_group_title;
+export const Rnode_graph_set_group_rect = _lib.Rnode_graph_set_group_rect;
+export const Rnode_graph_get_group_rect = _lib.Rnode_graph_get_group_rect;
+export const Rnode_graph_set_group_color = _lib.Rnode_graph_set_group_color;
+export const Rnode_graph_is_group_selected = _lib.Rnode_graph_is_group_selected;
+export const Rnode_graph_get_group_at = _lib.Rnode_graph_get_group_at;
 export const Rnode_graph_set_view = _lib.Rnode_graph_set_view;
 export const Rnode_graph_get_view = _lib.Rnode_graph_get_view;
 export const Rnode_graph_to_canvas = _lib.Rnode_graph_to_canvas;
 export const Rnode_graph_from_canvas = _lib.Rnode_graph_from_canvas;
 export const Rnode_graph_frame_all = _lib.Rnode_graph_frame_all;
 export const Rnode_graph_set_grid_visible = _lib.Rnode_graph_set_grid_visible;
+export const Rnode_graph_set_minimap = _lib.Rnode_graph_set_minimap;
+export const Rnode_graph_get_minimap = _lib.Rnode_graph_get_minimap;
 export const Rnode_graph_set_flow_visible = _lib.Rnode_graph_set_flow_visible;
 export const Rnode_graph_set_read_only = _lib.Rnode_graph_set_read_only;
 export const Rnode_graph_set_preset = _lib.Rnode_graph_set_preset;
@@ -5484,6 +5538,8 @@ export const Rnode_graph_set_unlinked_callback = _lib.Rnode_graph_set_unlinked_c
 export const Rnode_graph_set_moved_callback = _lib.Rnode_graph_set_moved_callback;
 export const Rnode_graph_set_selection_callback = _lib.Rnode_graph_set_selection_callback;
 export const Rnode_graph_set_removed_callback = _lib.Rnode_graph_set_removed_callback;
+export const Rnode_graph_set_group_changed_callback = _lib.Rnode_graph_set_group_changed_callback;
+export const Rnode_graph_set_group_removed_callback = _lib.Rnode_graph_set_group_removed_callback;
 export const Rnode_graph_set_activated_callback = _lib.Rnode_graph_set_activated_callback;
 export const Rnode_graph_set_context_callback = _lib.Rnode_graph_set_context_callback;
 export const Rnode_graph_set_canvas_activated_callback = _lib.Rnode_graph_set_canvas_activated_callback;

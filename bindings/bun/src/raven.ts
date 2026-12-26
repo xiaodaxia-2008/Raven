@@ -589,6 +589,8 @@ const _symbols = {
 	Rlabel_get_markdown: { args: ["u32"], returns: "i32" },
 	Rlabel_set_mermaid: { args: ["u32", "i32"], returns: "void" },
 	Rlabel_get_mermaid: { args: ["u32"], returns: "i32" },
+	Rlabel_set_code_copy: { args: ["u32", "i32"], returns: "void" },
+	Rlabel_get_code_copy: { args: ["u32"], returns: "i32" },
 	Rlabel_set_link_callback: { args: ["u32", "ptr", "ptr"], returns: "void" },
 	Rlabel_get_plain_text: { args: ["u32"], returns: "cstring" },
 	Rlabel_set_selectable: { args: ["u32", "i32"], returns: "void" },
@@ -635,6 +637,36 @@ const _symbols = {
 	Rimage_set_loop_count: { args: ["u32", "i32"], returns: "void" },
 	Rimage_get_loop_count: { args: ["u32"], returns: "i32" },
 	Rimage_set_finished_callback: { args: ["u32", "ptr", "ptr"], returns: "void" },
+	Rlottie_view_create: { args: [], returns: "u32" },
+	Rlottie_view_load_file: { args: ["u32", "ptr"], returns: "i32" },
+	Rlottie_view_load_data: { args: ["u32", "ptr", "usize"], returns: "i32" },
+	Rlottie_view_is_loaded: { args: ["u32"], returns: "i32" },
+	Rlottie_view_get_error: { args: ["u32"], returns: "cstring" },
+	Rlottie_view_get_name: { args: ["u32"], returns: "cstring" },
+	Rlottie_view_play: { args: ["u32"], returns: "void" },
+	Rlottie_view_pause: { args: ["u32"], returns: "void" },
+	Rlottie_view_stop: { args: ["u32"], returns: "void" },
+	Rlottie_view_is_playing: { args: ["u32"], returns: "i32" },
+	Rlottie_view_set_autoplay: { args: ["u32", "i32"], returns: "void" },
+	Rlottie_view_set_frame: { args: ["u32", "f64"], returns: "void" },
+	Rlottie_view_get_frame: { args: ["u32"], returns: "f64" },
+	Rlottie_view_set_progress: { args: ["u32", "f64"], returns: "void" },
+	Rlottie_view_get_progress: { args: ["u32"], returns: "f64" },
+	Rlottie_view_set_loop: { args: ["u32", "i32"], returns: "void" },
+	Rlottie_view_get_loop: { args: ["u32"], returns: "i32" },
+	Rlottie_view_set_speed: { args: ["u32", "f32"], returns: "void" },
+	Rlottie_view_get_speed: { args: ["u32"], returns: "f32" },
+	Rlottie_view_set_segment: { args: ["u32", "f64", "f64"], returns: "void" },
+	Rlottie_view_get_segment: { args: ["u32", "ptr", "ptr"], returns: "void" },
+	Rlottie_view_get_frame_count: { args: ["u32"], returns: "f64" },
+	Rlottie_view_get_frame_rate: { args: ["u32"], returns: "f32" },
+	Rlottie_view_get_duration: { args: ["u32"], returns: "f64" },
+	Rlottie_view_get_size: { args: ["u32", "ptr", "ptr"], returns: "void" },
+	Rlottie_view_set_stretch: { args: ["u32", "i32"], returns: "void" },
+	Rlottie_view_set_callback: { args: ["u32", "ptr", "ptr"], returns: "void" },
+	Rlottie_view_render: { args: ["u32", "f64", "i32", "i32"], returns: "ptr" },
+	Rlottie_render: { args: ["ptr", "usize", "f64", "i32", "i32"], returns: "ptr" },
+	Rlottie_get_info: { args: ["ptr", "usize", "ptr", "ptr", "ptr", "ptr"], returns: "i32" },
 	Rtext_input_set_text: { args: ["u32", "ptr"], returns: "void" },
 	Rtext_input_get_text: { args: ["u32"], returns: "cstring" },
 	Rtext_input_set_placeholder: { args: ["u32", "ptr"], returns: "void" },
@@ -1284,6 +1316,7 @@ const _symbols = {
 	Rtext_editor_set_search: { args: ["u32", "ptr", "u32"], returns: "void" },
 	Rtext_editor_get_search: { args: ["u32"], returns: "cstring" },
 	Rtext_editor_get_search_flags: { args: ["u32"], returns: "u32" },
+	Rtext_editor_get_search_error: { args: ["u32"], returns: "cstring" },
 	Rtext_editor_find_next: { args: ["u32"], returns: "i32" },
 	Rtext_editor_find_previous: { args: ["u32"], returns: "i32" },
 	Rtext_editor_get_match_count: { args: ["u32"], returns: "i32" },
@@ -1524,12 +1557,25 @@ const _symbols = {
 	Rnode_graph_get_link_output: { args: ["u32", "i32"], returns: "i32" },
 	Rnode_graph_get_link_input: { args: ["u32", "i32"], returns: "i32" },
 	Rnode_graph_get_input_link: { args: ["u32", "i32"], returns: "i32" },
+	Rnode_graph_add_group: { args: ["u32", "ptr", "f32", "f32", "f32", "f32"], returns: "i32" },
+	Rnode_graph_remove_group: { args: ["u32", "i32"], returns: "void" },
+	Rnode_graph_get_group_count: { args: ["u32"], returns: "i32" },
+	Rnode_graph_get_group: { args: ["u32", "i32"], returns: "i32" },
+	Rnode_graph_set_group_title: { args: ["u32", "i32", "ptr"], returns: "void" },
+	Rnode_graph_get_group_title: { args: ["u32", "i32"], returns: "cstring" },
+	Rnode_graph_set_group_rect: { args: ["u32", "i32", "f32", "f32", "f32", "f32"], returns: "void" },
+	Rnode_graph_get_group_rect: { args: ["u32", "i32", "ptr", "ptr", "ptr", "ptr"], returns: "void" },
+	Rnode_graph_set_group_color: { args: ["u32", "i32", "f32", "f32", "f32"], returns: "void" },
+	Rnode_graph_is_group_selected: { args: ["u32", "i32"], returns: "i32" },
+	Rnode_graph_get_group_at: { args: ["u32", "f32", "f32"], returns: "i32" },
 	Rnode_graph_set_view: { args: ["u32", "f32", "f32", "f32"], returns: "void" },
 	Rnode_graph_get_view: { args: ["u32", "ptr", "ptr", "ptr"], returns: "void" },
 	Rnode_graph_to_canvas: { args: ["u32", "f32", "f32", "ptr", "ptr"], returns: "void" },
 	Rnode_graph_from_canvas: { args: ["u32", "f32", "f32", "ptr", "ptr"], returns: "void" },
 	Rnode_graph_frame_all: { args: ["u32"], returns: "void" },
 	Rnode_graph_set_grid_visible: { args: ["u32", "i32"], returns: "void" },
+	Rnode_graph_set_minimap: { args: ["u32", "i32"], returns: "void" },
+	Rnode_graph_get_minimap: { args: ["u32"], returns: "i32" },
 	Rnode_graph_set_flow_visible: { args: ["u32", "i32"], returns: "void" },
 	Rnode_graph_set_read_only: { args: ["u32", "i32"], returns: "void" },
 	Rnode_graph_set_preset: { args: ["u32", "i32"], returns: "void" },
@@ -1545,6 +1591,8 @@ const _symbols = {
 	Rnode_graph_set_moved_callback: { args: ["u32", "ptr", "ptr"], returns: "void" },
 	Rnode_graph_set_selection_callback: { args: ["u32", "ptr", "ptr"], returns: "void" },
 	Rnode_graph_set_removed_callback: { args: ["u32", "ptr", "ptr"], returns: "void" },
+	Rnode_graph_set_group_changed_callback: { args: ["u32", "ptr", "ptr"], returns: "void" },
+	Rnode_graph_set_group_removed_callback: { args: ["u32", "ptr", "ptr"], returns: "void" },
 	Rnode_graph_set_activated_callback: { args: ["u32", "ptr", "ptr"], returns: "void" },
 	Rnode_graph_set_context_callback: { args: ["u32", "ptr", "ptr"], returns: "void" },
 	Rnode_graph_set_canvas_activated_callback: { args: ["u32", "ptr", "ptr"], returns: "void" },
@@ -3142,6 +3190,8 @@ export enum RWidgetType {
 	R_WIDGET_RICH_TEXT_EDITOR = 0x023B,
 	/** The picture of a media player, with controls (raven_controls.h, VIDEO AND SOUND). */
 	R_WIDGET_VIDEO_VIEW = 0x023C,
+	/** A Lottie animation (Bodymovin JSON from After Effects or LottieFiles), played (raven_controls.h). */
+	R_WIDGET_LOTTIE_VIEW = 0x023D,
 }
 
 export const R_WIDGET_VBOX = RWidgetType.R_WIDGET_VBOX;
@@ -3205,6 +3255,7 @@ export const R_WIDGET_MERMAID_VIEW = RWidgetType.R_WIDGET_MERMAID_VIEW;
 export const R_WIDGET_TREE_TABLE = RWidgetType.R_WIDGET_TREE_TABLE;
 export const R_WIDGET_RICH_TEXT_EDITOR = RWidgetType.R_WIDGET_RICH_TEXT_EDITOR;
 export const R_WIDGET_VIDEO_VIEW = RWidgetType.R_WIDGET_VIDEO_VIEW;
+export const R_WIDGET_LOTTIE_VIEW = RWidgetType.R_WIDGET_LOTTIE_VIEW;
 
 export enum RHAlign {
 	R_HALIGN_FILL = 0x0240,
@@ -3686,6 +3737,17 @@ export const R_MEDIA_EVENT_TIME = RMediaEvent.R_MEDIA_EVENT_TIME;
 export const R_MEDIA_EVENT_ENDED = RMediaEvent.R_MEDIA_EVENT_ENDED;
 export const R_MEDIA_EVENT_ERROR = RMediaEvent.R_MEDIA_EVENT_ERROR;
 
+/** What happened to the playback of a LottieView (RLottieCallback). */
+export enum RLottieEvent {
+	/** It played to the end of its segment (to its start, played backwards) and stopped there. */
+	R_LOTTIE_COMPLETE = 0x0E80,
+	/** It reached the end of its segment and starts it again (Loop). */
+	R_LOTTIE_LOOP = 0x0E81,
+}
+
+export const R_LOTTIE_COMPLETE = RLottieEvent.R_LOTTIE_COMPLETE;
+export const R_LOTTIE_LOOP = RLottieEvent.R_LOTTIE_LOOP;
+
 /** How the rows of a Table are selected (Rtable_set_selection_mode). */
 export enum RTableSelectionMode {
 	/** One row at a time (the default). */
@@ -3824,10 +3886,20 @@ export enum RSearchFlags {
 	R_SEARCH_MATCH_CASE = 1,
 	/** A match is a whole word: "for" does not find the start of "format". */
 	R_SEARCH_WHOLE_WORD = 2,
+	/**
+	 * The query is a regular expression: . [a-z] [^a-z] \d \w \s \b ^ $
+	 * (...) (?:...) a|b * + ? {n,m}, and lazy with a ? after. No back
+	 * reference inside the expression and no look-around: in exchange, the
+	 * time of a search only grows with the text, whatever the expression.
+	 * A match is never empty. In the replacement, $1 to $9 are the groups,
+	 * $0 the whole match, $$ a dollar, \n a line break, \t a tab.
+	 */
+	R_SEARCH_REGEX = 4,
 }
 
 export const R_SEARCH_MATCH_CASE = RSearchFlags.R_SEARCH_MATCH_CASE;
 export const R_SEARCH_WHOLE_WORD = RSearchFlags.R_SEARCH_WHOLE_WORD;
+export const R_SEARCH_REGEX = RSearchFlags.R_SEARCH_REGEX;
 
 /** What a marker says about the text it underlines. */
 export enum RMarkerKind {
@@ -7918,6 +7990,25 @@ function _adapt_RImageFinishedCallback(function_: RImageFinishedCallback | Point
 			_report(error as Error);
 		}
 	}, { args: ["u32", "ptr"], returns: "void", threadsafe }));
+}
+
+/**
+ * Called at the next frame when the animation completes (then the
+ * action of the view is fired) and each time it loops.
+ */
+export type RLottieCallback = (view: Rid, event: RLottieEvent, user_data: Pointer | null) => void;
+
+function _adapt_RLottieCallback(function_: RLottieCallback | Pointer | null, threadsafe = false): Pointer | null {
+	if (typeof function_ !== "function") {
+		return function_;
+	}
+	return _keep(new _JSCallback((view: number, event: number, user_data: Pointer | null): void => {
+		try {
+			function_(view, event as RLottieEvent, user_data);
+		} catch (error) {
+			_report(error as Error);
+		}
+	}, { args: ["u32", "i32", "ptr"], returns: "void", threadsafe }));
 }
 
 export type RTextChangedCallback = (text_input: Rid, text: string | null, user_data: Pointer | null) => void;
@@ -12399,6 +12490,19 @@ export function Rlabel_get_mermaid(label: Rid): number {
 	return _lib.Rlabel_get_mermaid(label);
 }
 
+/**
+ * Markdown: shows a floating copy button in the top-right corner
+ * of fenced code blocks (on by default; CodeCopy="false" in XML turns it
+ * off). Clicking it copies the raw code of the block to the clipboard.
+ */
+export function Rlabel_set_code_copy(label: Rid, enabled: number): void {
+	_lib.Rlabel_set_code_copy(label, enabled);
+}
+
+export function Rlabel_get_code_copy(label: Rid): number {
+	return _lib.Rlabel_get_code_copy(label);
+}
+
 export function Rlabel_set_link_callback(label: Rid, callback: RLabelLinkCallback | Pointer | null, user_data: RPointer = null): void {
 	_lib.Rlabel_set_link_callback(label, _adapt_RLabelLinkCallback(callback), user_data);
 }
@@ -12632,6 +12736,182 @@ export function Rimage_get_loop_count(image: Rid): number {
 
 export function Rimage_set_finished_callback(image: Rid, callback: RImageFinishedCallback | Pointer | null, user_data: RPointer = null): void {
 	_lib.Rimage_set_finished_callback(image, _adapt_RImageFinishedCallback(callback), user_data);
+}
+
+/** A LottieView with no animation; it plays the one it is given (Rlottie_view_load_file). */
+export function Rlottie_view_create(): Rid {
+	return _lib.Rlottie_view_create();
+}
+
+/**
+ * Loads a Lottie file (.json) and plays it from its start unless
+ * autoplay is off. XML: Source (relative to the XML file).
+ * Returns: R_FALSE when it cannot be read or is not a Lottie animation (Rlottie_view_get_error); the view is then empty.
+ */
+export function Rlottie_view_load_file(view: Rid, path: string | null): number {
+	return _lib.Rlottie_view_load_file(view, _s(path));
+}
+
+/** Loads a Lottie animation held in memory (the JSON text, `size` bytes). Returns: R_FALSE as Rlottie_view_load_file. */
+export function Rlottie_view_load_data(view: Rid, data: NodeJS.TypedArray | null): number {
+	return _lib.Rlottie_view_load_data(view, _b(data), data?.byteLength ?? 0);
+}
+
+/** R_TRUE when the view holds an animation. */
+export function Rlottie_view_is_loaded(view: Rid): number {
+	return _lib.Rlottie_view_is_loaded(view);
+}
+
+/** Returns: Why the last load failed (with the byte of the JSON where it went wrong), or "". */
+export function Rlottie_view_get_error(view: Rid): string | null {
+	return _lib.Rlottie_view_get_error(view);
+}
+
+/** Returns: The name the file gives the animation ("nm"), or "". */
+export function Rlottie_view_get_name(view: Rid): string | null {
+	return _lib.Rlottie_view_get_name(view);
+}
+
+/** Plays from the frame it is on (from the start of its segment again when it had completed). */
+export function Rlottie_view_play(view: Rid): void {
+	_lib.Rlottie_view_play(view);
+}
+
+/** Stops on the frame it is on. */
+export function Rlottie_view_pause(view: Rid): void {
+	_lib.Rlottie_view_pause(view);
+}
+
+/** Stops and goes back to the start of its segment (its end, played backwards). */
+export function Rlottie_view_stop(view: Rid): void {
+	_lib.Rlottie_view_stop(view);
+}
+
+export function Rlottie_view_is_playing(view: Rid): number {
+	return _lib.Rlottie_view_is_playing(view);
+}
+
+/** R_FALSE: an animation loaded waits for Rlottie_view_play (default R_TRUE). XML: AutoPlay. */
+export function Rlottie_view_set_autoplay(view: Rid, autoplay: number): void {
+	_lib.Rlottie_view_set_autoplay(view, autoplay);
+}
+
+/** Shows a frame (from 0 to Rlottie_view_get_frame_count; fractions allowed), playing on from it if it plays. XML: Frame. */
+export function Rlottie_view_set_frame(view: Rid, frame: number): void {
+	_lib.Rlottie_view_set_frame(view, frame);
+}
+
+export function Rlottie_view_get_frame(view: Rid): number {
+	return _lib.Rlottie_view_get_frame(view);
+}
+
+/** Shows the frame at `progress` (0..1) of its segment. XML: Progress. */
+export function Rlottie_view_set_progress(view: Rid, progress: number): void {
+	_lib.Rlottie_view_set_progress(view, progress);
+}
+
+export function Rlottie_view_get_progress(view: Rid): number {
+	return _lib.Rlottie_view_get_progress(view);
+}
+
+/** R_TRUE (the default): it starts its segment again when it reaches its end; R_FALSE: it stops there. XML: Loop. */
+export function Rlottie_view_set_loop(view: Rid, loop: number): void {
+	_lib.Rlottie_view_set_loop(view, loop);
+}
+
+export function Rlottie_view_get_loop(view: Rid): number {
+	return _lib.Rlottie_view_get_loop(view);
+}
+
+/** Speed of the playback (1: as the file says, 2: twice as fast, negative: backwards). XML: Speed. */
+export function Rlottie_view_set_speed(view: Rid, speed: number): void {
+	_lib.Rlottie_view_set_speed(view, speed);
+}
+
+export function Rlottie_view_get_speed(view: Rid): number {
+	return _lib.Rlottie_view_get_speed(view);
+}
+
+/**
+ * Plays only the frames from `from_frame` to `to_frame` (an intro,
+ * then a loop of its middle). `to_frame` <= `from_frame` plays the whole
+ * animation again. XML: Segment="from, to".
+ */
+export function Rlottie_view_set_segment(view: Rid, from_frame: number, to_frame: number): void {
+	_lib.Rlottie_view_set_segment(view, from_frame, to_frame);
+}
+
+export function Rlottie_view_get_segment(view: Rid): [from_frame: number, to_frame: number] {
+	const from_frame_ = new Float64Array(1);
+	const to_frame_ = new Float64Array(1);
+	_lib.Rlottie_view_get_segment(view, from_frame_, to_frame_);
+	return [from_frame_[0]!, to_frame_[0]!];
+}
+
+/** Returns: The frames of the animation (its end frame); 0 without an animation. */
+export function Rlottie_view_get_frame_count(view: Rid): number {
+	return _lib.Rlottie_view_get_frame_count(view);
+}
+
+/** Returns: The frames per second of the animation. */
+export function Rlottie_view_get_frame_rate(view: Rid): number {
+	return _lib.Rlottie_view_get_frame_rate(view);
+}
+
+/** Returns: The seconds one play of the whole animation lasts at speed 1. */
+export function Rlottie_view_get_duration(view: Rid): number {
+	return _lib.Rlottie_view_get_duration(view);
+}
+
+/** The size of the animation, in its units (the size the view asks for unless it is given one). */
+export function Rlottie_view_get_size(view: Rid): [width: number, height: number] {
+	const width_ = new Float32Array(1);
+	const height_ = new Float32Array(1);
+	_lib.Rlottie_view_get_size(view, width_, height_);
+	return [width_[0]!, height_[0]!];
+}
+
+/** How the animation fits the view (default R_STRETCH_FIT), as an Image. XML: Stretch. */
+export function Rlottie_view_set_stretch(view: Rid, stretch: RStretch): void {
+	_lib.Rlottie_view_set_stretch(view, stretch);
+}
+
+export function Rlottie_view_set_callback(view: Rid, callback: RLottieCallback | Pointer | null, user_data: RPointer = null): void {
+	_lib.Rlottie_view_set_callback(view, _adapt_RLottieCallback(callback), user_data);
+}
+
+/**
+ * Draws a frame of its animation into tightly packed RGBA8 pixels,
+ * fitted in `width` x `height` (at most 4096 each), whatever the view
+ * shows: a texture of the application, a test.
+ * Returns: The pixels, to release with Rpixels_free; NULL without an animation.
+ */
+export function Rlottie_view_render(view: Rid, frame: number, width: number, height: number): Pointer | null {
+	return _lib.Rlottie_view_render(view, frame, width, height) as Pointer | null;
+}
+
+/**
+ * Draws a frame of a Lottie animation held in memory into tightly
+ * packed RGBA8 pixels, fitted in `width` x `height`, without a widget.
+ * Thread-safe.
+ * Returns: The pixels, to release with Rpixels_free; NULL when the data is not a Lottie animation.
+ */
+export function Rlottie_render(data: NodeJS.TypedArray | null, frame: number, width: number, height: number): Pointer | null {
+	return _lib.Rlottie_render(_b(data), data?.byteLength ?? 0, frame, width, height) as Pointer | null;
+}
+
+/**
+ * Reads what a Lottie animation held in memory is: its size, its
+ * frames per second and its frames. Each pointer may be NULL. Thread-safe.
+ * Returns: R_FALSE when the data is not a Lottie animation.
+ */
+export function Rlottie_get_info(data: NodeJS.TypedArray | null): [result: number, width: number, height: number, frame_rate: number, frame_count: number] {
+	const width_ = new Float32Array(1);
+	const height_ = new Float32Array(1);
+	const frame_rate_ = new Float32Array(1);
+	const frame_count_ = new Float64Array(1);
+	const result_ = _lib.Rlottie_get_info(_b(data), data?.byteLength ?? 0, width_, height_, frame_rate_, frame_count_);
+	return [result_, width_[0]!, height_[0]!, frame_rate_[0]!, frame_count_[0]!];
 }
 
 export function Rtext_input_set_text(text_input: Rid, text: string | null): void {
@@ -16134,6 +16414,11 @@ export function Rtext_editor_get_search_flags(editor: Rid): number {
 	return _lib.Rtext_editor_get_search_flags(editor);
 }
 
+/** Returns: What is wrong with the regular expression searched for (R_SEARCH_REGEX), in English; "" when it is valid. An expression that is not valid finds nothing. */
+export function Rtext_editor_get_search_error(editor: Rid): string | null {
+	return _lib.Rtext_editor_get_search_error(editor);
+}
+
 /**
  * Selects the next match after the selection (or the cursor),
  * going on from the start of the text after its end, and scrolls to it.
@@ -16176,8 +16461,9 @@ export function Rtext_editor_select_match(editor: Rid, index: number): number {
 }
 
 /**
- * Replaces the selected match by `replacement`, as one step of
- * the history, then selects the next match. When the selection is not a
+ * Replaces the selected match by `replacement` (where $1 is a
+ * group of a regular expression: R_SEARCH_REGEX), as one step of the
+ * history, then selects the next match. When the selection is not a
  * match, only selects the next one (the user sees what will be replaced).
  * Returns R_TRUE when something was replaced. As with
  * Rtext_editor_insert_text, the changed callback is called.
@@ -17555,6 +17841,66 @@ export function Rnode_graph_get_input_link(graph: Rid, input_pin: number): numbe
 	return _lib.Rnode_graph_get_input_link(graph, input_pin);
 }
 
+/**
+ * Adds a group: a titled frame behind the nodes, to say what a part
+ * of the graph is for. Dragged by its title, it takes along the nodes and
+ * the groups that are whole inside it; its corner resizes it. x, y: its
+ * top-left corner on the canvas. Returns its number (never that of a
+ * node), or 0.
+ */
+export function Rnode_graph_add_group(graph: Rid, title: string | null, x: number, y: number, width: number, height: number): number {
+	return _lib.Rnode_graph_add_group(graph, _s(title), x, y, width, height);
+}
+
+/** Removes a group; what it holds stays. */
+export function Rnode_graph_remove_group(graph: Rid, group: number): void {
+	_lib.Rnode_graph_remove_group(graph, group);
+}
+
+export function Rnode_graph_get_group_count(graph: Rid): number {
+	return _lib.Rnode_graph_get_group_count(graph);
+}
+
+export function Rnode_graph_get_group(graph: Rid, index: number): number {
+	return _lib.Rnode_graph_get_group(graph, index);
+}
+
+export function Rnode_graph_set_group_title(graph: Rid, group: number, title: string | null): void {
+	_lib.Rnode_graph_set_group_title(graph, group, _s(title));
+}
+
+export function Rnode_graph_get_group_title(graph: Rid, group: number): string | null {
+	return _lib.Rnode_graph_get_group_title(graph, group);
+}
+
+/** Moves or resizes a group alone: the nodes stay where they are. */
+export function Rnode_graph_set_group_rect(graph: Rid, group: number, x: number, y: number, width: number, height: number): void {
+	_lib.Rnode_graph_set_group_rect(graph, group, x, y, width, height);
+}
+
+export function Rnode_graph_get_group_rect(graph: Rid, group: number): [x: number, y: number, width: number, height: number] {
+	const x_ = new Float32Array(1);
+	const y_ = new Float32Array(1);
+	const width_ = new Float32Array(1);
+	const height_ = new Float32Array(1);
+	_lib.Rnode_graph_get_group_rect(graph, group, x_, y_, width_, height_);
+	return [x_[0]!, y_[0]!, width_[0]!, height_[0]!];
+}
+
+/** Color of the frame and of its title; a negative component restores the color of the look. */
+export function Rnode_graph_set_group_color(graph: Rid, group: number, r: number, g: number, b: number): void {
+	_lib.Rnode_graph_set_group_color(graph, group, r, g, b);
+}
+
+export function Rnode_graph_is_group_selected(graph: Rid, group: number): number {
+	return _lib.Rnode_graph_is_group_selected(graph, group);
+}
+
+/** The group under a point of the widget (x, y as in the events), the smallest of several, or 0 (a menu for a group). */
+export function Rnode_graph_get_group_at(graph: Rid, x: number, y: number): number {
+	return _lib.Rnode_graph_get_group_at(graph, x, y);
+}
+
 /** What the middle of the widget shows: a point of the canvas, and how large (1 = one unit per logical unit). */
 export function Rnode_graph_set_view(graph: Rid, center_x: number, center_y: number, zoom: number): void {
 	_lib.Rnode_graph_set_view(graph, center_x, center_y, zoom);
@@ -17591,6 +17937,20 @@ export function Rnode_graph_frame_all(graph: Rid): void {
 /** R_FALSE hides the grid of dots (shown by default). */
 export function Rnode_graph_set_grid_visible(graph: Rid, visible: number): void {
 	_lib.Rnode_graph_set_grid_visible(graph, visible);
+}
+
+/**
+ * R_TRUE shows the whole graph, small, in the bottom right corner
+ * (Minimap="true" in XML; hidden by default): its nodes in their colors,
+ * and a frame around what the widget shows. A press there brings the
+ * view, a drag moves it. A graph too small for it does not show it.
+ */
+export function Rnode_graph_set_minimap(graph: Rid, visible: number): void {
+	_lib.Rnode_graph_set_minimap(graph, visible);
+}
+
+export function Rnode_graph_get_minimap(graph: Rid): number {
+	return _lib.Rnode_graph_get_minimap(graph);
 }
 
 /**
@@ -17667,6 +18027,20 @@ export function Rnode_graph_set_selection_callback(graph: Rid, callback: RNodeGr
  */
 export function Rnode_graph_set_removed_callback(graph: Rid, callback: RNodeGraphItemCallback | Pointer | null, user_data: RPointer = null): void {
 	_lib.Rnode_graph_set_removed_callback(graph, _adapt_RNodeGraphItemCallback(callback), user_data);
+}
+
+/** Called for each group the user moved or resized, when the button is released; the nodes that moved with it are told as usual. */
+export function Rnode_graph_set_group_changed_callback(graph: Rid, callback: RNodeGraphItemCallback | Pointer | null, user_data: RPointer = null): void {
+	_lib.Rnode_graph_set_group_changed_callback(graph, _adapt_RNodeGraphItemCallback(callback), user_data);
+}
+
+/**
+ * Called when the user deletes a selected group (the Delete key),
+ * before it is removed. Without this callback the Delete key leaves the
+ * groups.
+ */
+export function Rnode_graph_set_group_removed_callback(graph: Rid, callback: RNodeGraphItemCallback | Pointer | null, user_data: RPointer = null): void {
+	_lib.Rnode_graph_set_group_removed_callback(graph, _adapt_RNodeGraphItemCallback(callback), user_data);
 }
 
 /** Called when the user double-clicks a node (to open what it stands for). */

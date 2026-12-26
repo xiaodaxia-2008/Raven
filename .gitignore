@@ -16,7 +16,12 @@ dev/
 # build outputs of the bindings (.NET, Cargo)
 bindings/**/bin/
 bindings/**/obj/
+tests/package/bindings/nuget/bin/
+tests/package/bindings/nuget/obj/
 target/
 
 # Browser integration test dependencies
 tests/web/node_modules/
+
+# object files left by a compiler run by hand
+*.o

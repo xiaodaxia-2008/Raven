@@ -21,6 +21,7 @@
 #   carousel         pages swiped one at a time: an onboarding with dots, arrows, loop and autoplay
 #   transfer         pictures and formats on the clipboard, swatches dragged out to other applications
 #   web_view         a page shown by the web engine of the system (WKWebView), scripts and messages
+#   web_browser      a browser in the manner of Safari: tabs, a sidebar of favorites and history, the favorites of Chrome imported
 #   icons            the icons shipped with Raven, in the color of the text: a gallery, buttons, tabs, a tree
 #   notifications    notifications of the system with a tag, buttons and an icon; a toast where there are none
 #   animated_images  animated GIF and APNG in Image widgets: play, pause, stop, seek, loop count
@@ -30,6 +31,7 @@
 #   tree_table       a file explorer: a TreeTable of folders and files, icons, sizes, sorting, a share loaded when opened
 #   rich_text        a notes application: a RichTextEditor with its toolbar, and the live Markdown beside it
 #   media_player     a video with its controls, a playlist, and the sounds of an interface (media/)
+#   lottie           Lottie animations in LottieView widgets: a spinner, a check mark, a ball, a blob, a matte, a repeater
 #   browser          web pages in the interface, with the optional library raven_web
 #   music            a music player (no sound): an interface in several XML files,
 #                    tags made by the application, themes, the accent of the cover, an island
@@ -56,7 +58,7 @@ function(raven_add_example name)
 		file(GLOB_RECURSE assets CONFIGURE_DEPENDS
 			"${name}/*.xml" "${name}/*.svg" "${name}/*.md"
 			"${name}/*.frag" "${name}/*.png" "${name}/*.jpg"
-			"${name}/*.jpeg" "${name}/*.webp" "${name}/*.gif" "${name}/samples/*")
+			"${name}/*.jpeg" "${name}/*.webp" "${name}/*.gif" "${name}/*.json" "${name}/samples/*")
 		foreach(asset IN LISTS assets)
 			file(RELATIVE_PATH relative "${CMAKE_CURRENT_SOURCE_DIR}" "${asset}")
 			target_link_options(raven_${name} PRIVATE
@@ -102,6 +104,7 @@ raven_add_example(date_range date_range/main.c date_range/date_range.xml)
 raven_add_example(tree_table tree_table/main.c tree_table/tree_table.xml)
 raven_add_example(rich_text rich_text/main.c rich_text/rich_text.xml)
 raven_add_example(media_player media_player/main.c media_player/media_player.xml)
+raven_add_example(lottie lottie/main.c lottie/lottie.xml)
 raven_add_example(music music/main.c music/library.c music/tags.c music/music.h
 	music/ui/main.xml music/ui/widgets.xml music/ui/header.xml music/ui/sidebar.xml music/ui/home.xml
 	music/ui/collection.xml music/ui/search.xml music/ui/library.xml music/ui/settings.xml
@@ -111,6 +114,8 @@ raven_add_example(music music/main.c music/library.c music/tags.c music/music.h
 # A page shown by the web engine of the system (a message where the system has none Raven embeds).
 if(NOT EMSCRIPTEN)
 	raven_add_example(web_view web_view/main.c web_view/web_view.xml web_view/pages/welcome.html)
+	raven_add_example(web_browser web_browser/main.c web_browser/bookmarks.c web_browser/history.c
+		web_browser/chrome.c web_browser/json.c web_browser/browser.h web_browser/web_browser.xml web_browser/pages/start.html)
 endif()
 
 # A test of an interface (raven_testing.h), run by ctest too.

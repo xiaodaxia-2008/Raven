@@ -1171,6 +1171,10 @@ namespace Raven
         /// The picture of a media player, with controls (raven_controls.h, VIDEO AND SOUND).
         /// </summary>
         R_WIDGET_VIDEO_VIEW = 0x023C,
+        /// <summary>
+        /// A Lottie animation (Bodymovin JSON from After Effects or LottieFiles), played (raven_controls.h).
+        /// </summary>
+        R_WIDGET_LOTTIE_VIEW = 0x023D,
     }
 
     public enum RHAlign : int
@@ -1702,6 +1706,21 @@ namespace Raven
     }
 
     /// <summary>
+    /// What happened to the playback of a LottieView (RLottieCallback).
+    /// </summary>
+    public enum RLottieEvent : int
+    {
+        /// <summary>
+        /// It played to the end of its segment (to its start, played backwards) and stopped there.
+        /// </summary>
+        R_LOTTIE_COMPLETE = 0x0E80,
+        /// <summary>
+        /// It reached the end of its segment and starts it again (Loop).
+        /// </summary>
+        R_LOTTIE_LOOP = 0x0E81,
+    }
+
+    /// <summary>
     /// How the rows of a Table are selected (Rtable_set_selection_mode).
     /// </summary>
     public enum RTableSelectionMode : int
@@ -1862,6 +1881,15 @@ namespace Raven
         /// A match is a whole word: "for" does not find the start of "format".
         /// </summary>
         R_SEARCH_WHOLE_WORD = 2,
+        /// <summary>
+        /// The query is a regular expression: . [a-z] [^a-z] \d \w \s \b ^ $
+        /// (...) (?:...) a|b * + ? {n,m}, and lazy with a ? after. No back
+        /// reference inside the expression and no look-around: in exchange, the
+        /// time of a search only grows with the text, whatever the expression.
+        /// A match is never empty. In the replacement, $1 to $9 are the groups,
+        /// $0 the whole match, $$ a dollar, \n a line break, \t a tab.
+        /// </summary>
+        R_SEARCH_REGEX = 4,
     }
 
     /// <summary>
@@ -4092,6 +4120,13 @@ namespace Raven
     /// </summary>
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate void RImageFinishedCallback(uint image, IntPtr user_data);
+
+    /// <summary>
+    /// Called at the next frame when the animation completes (then the
+    /// action of the view is fired) and each time it loops.
+    /// </summary>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate void RLottieCallback(uint view, RLottieEvent @event, IntPtr user_data);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate void RTextChangedCallback(uint text_input, IntPtr text, IntPtr user_data);
@@ -7566,6 +7601,17 @@ namespace Raven
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern int Rlabel_get_mermaid(uint label);
 
+        /// <summary>
+        /// Markdown: shows a floating copy button in the top-right corner
+        /// of fenced code blocks (on by default; CodeCopy="false" in XML turns it
+        /// off). Clicking it copies the raw code of the block to the clipboard.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rlabel_set_code_copy(uint label, int enabled);
+
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int Rlabel_get_code_copy(uint label);
+
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern void Rlabel_set_link_callback(uint label, RLabelLinkCallback callback, IntPtr user_data);
 
@@ -7787,6 +7833,179 @@ namespace Raven
 
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern void Rimage_set_finished_callback(uint image, RImageFinishedCallback callback, IntPtr user_data);
+
+        /// <summary>
+        /// A LottieView with no animation; it plays the one it is given (Rlottie_view_load_file).
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern uint Rlottie_view_create();
+
+        /// <summary>
+        /// Loads a Lottie file (.json) and plays it from its start unless
+        /// autoplay is off. XML: Source (relative to the XML file).
+        /// Returns: R_FALSE when it cannot be read or is not a Lottie animation (Rlottie_view_get_error); the view is then empty.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int Rlottie_view_load_file(uint view, [MarshalAs(Utf8.Str)] string path);
+
+        /// <summary>
+        /// Loads a Lottie animation held in memory (the JSON text, `size` bytes). Returns: R_FALSE as Rlottie_view_load_file.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int Rlottie_view_load_data(uint view, byte[] data, UIntPtr size);
+
+        /// <summary>
+        /// R_TRUE when the view holds an animation.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int Rlottie_view_is_loaded(uint view);
+
+        /// <summary>
+        /// Returns: Why the last load failed (with the byte of the JSON where it went wrong), or "".
+        /// </summary>
+        [DllImport(Lib, EntryPoint = "Rlottie_view_get_error", CallingConvention = CallingConvention.Cdecl)]
+        private static extern IntPtr Rlottie_view_get_error_(uint view);
+        public static string Rlottie_view_get_error(uint view) { return Text(Rlottie_view_get_error_(view)); }
+
+        /// <summary>
+        /// Returns: The name the file gives the animation ("nm"), or "".
+        /// </summary>
+        [DllImport(Lib, EntryPoint = "Rlottie_view_get_name", CallingConvention = CallingConvention.Cdecl)]
+        private static extern IntPtr Rlottie_view_get_name_(uint view);
+        public static string Rlottie_view_get_name(uint view) { return Text(Rlottie_view_get_name_(view)); }
+
+        /// <summary>
+        /// Plays from the frame it is on (from the start of its segment again when it had completed).
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rlottie_view_play(uint view);
+
+        /// <summary>
+        /// Stops on the frame it is on.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rlottie_view_pause(uint view);
+
+        /// <summary>
+        /// Stops and goes back to the start of its segment (its end, played backwards).
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rlottie_view_stop(uint view);
+
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int Rlottie_view_is_playing(uint view);
+
+        /// <summary>
+        /// R_FALSE: an animation loaded waits for Rlottie_view_play (default R_TRUE). XML: AutoPlay.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rlottie_view_set_autoplay(uint view, int autoplay);
+
+        /// <summary>
+        /// Shows a frame (from 0 to Rlottie_view_get_frame_count; fractions allowed), playing on from it if it plays. XML: Frame.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rlottie_view_set_frame(uint view, double frame);
+
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern double Rlottie_view_get_frame(uint view);
+
+        /// <summary>
+        /// Shows the frame at `progress` (0..1) of its segment. XML: Progress.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rlottie_view_set_progress(uint view, double progress);
+
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern double Rlottie_view_get_progress(uint view);
+
+        /// <summary>
+        /// R_TRUE (the default): it starts its segment again when it reaches its end; R_FALSE: it stops there. XML: Loop.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rlottie_view_set_loop(uint view, int loop);
+
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int Rlottie_view_get_loop(uint view);
+
+        /// <summary>
+        /// Speed of the playback (1: as the file says, 2: twice as fast, negative: backwards). XML: Speed.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rlottie_view_set_speed(uint view, float speed);
+
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern float Rlottie_view_get_speed(uint view);
+
+        /// <summary>
+        /// Plays only the frames from `from_frame` to `to_frame` (an intro,
+        /// then a loop of its middle). `to_frame` &lt;= `from_frame` plays the whole
+        /// animation again. XML: Segment="from, to".
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rlottie_view_set_segment(uint view, double from_frame, double to_frame);
+
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rlottie_view_get_segment(uint view, out double from_frame, out double to_frame);
+
+        /// <summary>
+        /// Returns: The frames of the animation (its end frame); 0 without an animation.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern double Rlottie_view_get_frame_count(uint view);
+
+        /// <summary>
+        /// Returns: The frames per second of the animation.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern float Rlottie_view_get_frame_rate(uint view);
+
+        /// <summary>
+        /// Returns: The seconds one play of the whole animation lasts at speed 1.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern double Rlottie_view_get_duration(uint view);
+
+        /// <summary>
+        /// The size of the animation, in its units (the size the view asks for unless it is given one).
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rlottie_view_get_size(uint view, out float width, out float height);
+
+        /// <summary>
+        /// How the animation fits the view (default R_STRETCH_FIT), as an Image. XML: Stretch.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rlottie_view_set_stretch(uint view, RStretch stretch);
+
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rlottie_view_set_callback(uint view, RLottieCallback callback, IntPtr user_data);
+
+        /// <summary>
+        /// Draws a frame of its animation into tightly packed RGBA8 pixels,
+        /// fitted in `width` x `height` (at most 4096 each), whatever the view
+        /// shows: a texture of the application, a test.
+        /// Returns: The pixels, to release with Rpixels_free; NULL without an animation.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern IntPtr Rlottie_view_render(uint view, double frame, int width, int height);
+
+        /// <summary>
+        /// Draws a frame of a Lottie animation held in memory into tightly
+        /// packed RGBA8 pixels, fitted in `width` x `height`, without a widget.
+        /// Thread-safe.
+        /// Returns: The pixels, to release with Rpixels_free; NULL when the data is not a Lottie animation.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern IntPtr Rlottie_render(byte[] data, UIntPtr size, double frame, int width, int height);
+
+        /// <summary>
+        /// Reads what a Lottie animation held in memory is: its size, its
+        /// frames per second and its frames. Each pointer may be NULL. Thread-safe.
+        /// Returns: R_FALSE when the data is not a Lottie animation.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int Rlottie_get_info(byte[] data, UIntPtr size, out float width, out float height, out float frame_rate, out double frame_count);
 
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern void Rtext_input_set_text(uint text_input, [MarshalAs(Utf8.Str)] string text);
@@ -11224,6 +11443,13 @@ namespace Raven
         public static extern uint Rtext_editor_get_search_flags(uint editor);
 
         /// <summary>
+        /// Returns: What is wrong with the regular expression searched for (R_SEARCH_REGEX), in English; "" when it is valid. An expression that is not valid finds nothing.
+        /// </summary>
+        [DllImport(Lib, EntryPoint = "Rtext_editor_get_search_error", CallingConvention = CallingConvention.Cdecl)]
+        private static extern IntPtr Rtext_editor_get_search_error_(uint editor);
+        public static string Rtext_editor_get_search_error(uint editor) { return Text(Rtext_editor_get_search_error_(editor)); }
+
+        /// <summary>
         /// Selects the next match after the selection (or the cursor),
         /// going on from the start of the text after its end, and scrolls to it.
         /// Returns R_FALSE when the text has no match.
@@ -11263,8 +11489,9 @@ namespace Raven
         public static extern int Rtext_editor_select_match(uint editor, int index);
 
         /// <summary>
-        /// Replaces the selected match by `replacement`, as one step of
-        /// the history, then selects the next match. When the selection is not a
+        /// Replaces the selected match by `replacement` (where $1 is a
+        /// group of a regular expression: R_SEARCH_REGEX), as one step of the
+        /// history, then selects the next match. When the selection is not a
         /// match, only selects the next one (the user sees what will be replaced).
         /// Returns R_TRUE when something was replaced. As with
         /// Rtext_editor_insert_text, the changed callback is called.
@@ -12587,6 +12814,59 @@ namespace Raven
         public static extern int Rnode_graph_get_input_link(uint graph, int input_pin);
 
         /// <summary>
+        /// Adds a group: a titled frame behind the nodes, to say what a part
+        /// of the graph is for. Dragged by its title, it takes along the nodes and
+        /// the groups that are whole inside it; its corner resizes it. x, y: its
+        /// top-left corner on the canvas. Returns its number (never that of a
+        /// node), or 0.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int Rnode_graph_add_group(uint graph, [MarshalAs(Utf8.Str)] string title, float x, float y, float width, float height);
+
+        /// <summary>
+        /// Removes a group; what it holds stays.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rnode_graph_remove_group(uint graph, int group);
+
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int Rnode_graph_get_group_count(uint graph);
+
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int Rnode_graph_get_group(uint graph, int index);
+
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rnode_graph_set_group_title(uint graph, int group, [MarshalAs(Utf8.Str)] string title);
+
+        [DllImport(Lib, EntryPoint = "Rnode_graph_get_group_title", CallingConvention = CallingConvention.Cdecl)]
+        private static extern IntPtr Rnode_graph_get_group_title_(uint graph, int group);
+        public static string Rnode_graph_get_group_title(uint graph, int group) { return Text(Rnode_graph_get_group_title_(graph, group)); }
+
+        /// <summary>
+        /// Moves or resizes a group alone: the nodes stay where they are.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rnode_graph_set_group_rect(uint graph, int group, float x, float y, float width, float height);
+
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rnode_graph_get_group_rect(uint graph, int group, out float x, out float y, out float width, out float height);
+
+        /// <summary>
+        /// Color of the frame and of its title; a negative component restores the color of the look.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rnode_graph_set_group_color(uint graph, int group, float r, float g, float b);
+
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int Rnode_graph_is_group_selected(uint graph, int group);
+
+        /// <summary>
+        /// The group under a point of the widget (x, y as in the events), the smallest of several, or 0 (a menu for a group).
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int Rnode_graph_get_group_at(uint graph, float x, float y);
+
+        /// <summary>
         /// What the middle of the widget shows: a point of the canvas, and how large (1 = one unit per logical unit).
         /// </summary>
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
@@ -12615,6 +12895,18 @@ namespace Raven
         /// </summary>
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern void Rnode_graph_set_grid_visible(uint graph, int visible);
+
+        /// <summary>
+        /// R_TRUE shows the whole graph, small, in the bottom right corner
+        /// (Minimap="true" in XML; hidden by default): its nodes in their colors,
+        /// and a frame around what the widget shows. A press there brings the
+        /// view, a drag moves it. A graph too small for it does not show it.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rnode_graph_set_minimap(uint graph, int visible);
+
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int Rnode_graph_get_minimap(uint graph);
 
         /// <summary>
         /// The pulses of light that run along the links, from output to
@@ -12686,6 +12978,20 @@ namespace Raven
         /// </summary>
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern void Rnode_graph_set_removed_callback(uint graph, RNodeGraphItemCallback callback, IntPtr user_data);
+
+        /// <summary>
+        /// Called for each group the user moved or resized, when the button is released; the nodes that moved with it are told as usual.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rnode_graph_set_group_changed_callback(uint graph, RNodeGraphItemCallback callback, IntPtr user_data);
+
+        /// <summary>
+        /// Called when the user deletes a selected group (the Delete key),
+        /// before it is removed. Without this callback the Delete key leaves the
+        /// groups.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void Rnode_graph_set_group_removed_callback(uint graph, RNodeGraphItemCallback callback, IntPtr user_data);
 
         /// <summary>
         /// Called when the user double-clicks a node (to open what it stands for).

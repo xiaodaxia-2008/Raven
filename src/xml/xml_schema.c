@@ -222,6 +222,7 @@ static const rvn_schema_attribute_t g_label[] = {
 	B("Markdown", "The text is Markdown: headings, emphasis, lists, quotes, code, tables, links."),
 	B("Selectable", "The text can be selected with the mouse and copied, as on a web page."),
 	B("Mermaid", "Markdown: the ```mermaid blocks are drawn as diagrams (default true); false shows them as code."),
+	B("CodeCopy", "Markdown: fenced code blocks show a floating copy button (default true)."),
 };
 static const rvn_schema_attribute_t g_button[] = {
 	T("Text", "The text of the button."),
@@ -255,6 +256,16 @@ static const rvn_schema_attribute_t g_image[] = {
 	B("TintText", "Tinted with the color of the text around it: white icons that follow the theme."),
 	B("Animate", "An animated GIF or APNG plays (default); false: it stays on its first frame."),
 	N("Loop", "Times an animation plays, 0 for forever. Default: what the file says."),
+};
+static const rvn_schema_attribute_t g_lottie_view[] = {
+	F("Source", "Lottie file (.json: Bodymovin, exported from After Effects or LottieFiles)."),
+	B("AutoPlay", "Plays as soon as it is loaded (default true)."),
+	B("Loop", "Starts again at the end (default true); false: stops on its last frame and fires its action."),
+	N("Speed", "Speed of the playback: 1 as the file says, 2 twice as fast, negative backwards."),
+	C("Stretch", STRETCH, "How the animation fills its place (default Fit)."),
+	V("Segment", "Frames played: \"from,to\" (an intro, then a loop of its middle)."),
+	N("Frame", "Frame shown, from 0."),
+	N("Progress", "Frame shown, as a share of the segment from 0 to 1."),
 };
 static const rvn_schema_attribute_t g_text_input[] = {
 	T("Text", "The text."),
@@ -638,6 +649,7 @@ static const rvn_schema_attribute_t g_node_graph[] = {
 	N("CenterX", "What the middle of the widget shows, across the canvas."),
 	N("CenterY", "What the middle of the widget shows, down the canvas."),
 	B("Grid", "The dots of the canvas."),
+	B("Minimap", "The whole graph, small, in a corner: a press or a drag there moves the view."),
 	C("Flow", "Auto|true|false", "The pulses that run along the links: while the pointer is over the graph, always, or never."),
 	B("ReadOnly", "The user can look, select and move the view, but not change the graph."),
 	B("FrameAll", "Starts with every node in view."),
@@ -689,6 +701,7 @@ static const rvn_schema_tag_t g_tags[] = {
 	TAG("Slider", g_slider, "A value chosen by dragging."),
 	TAG("ProgressBar", g_progress_bar, "How far something is."),
 	TAG("Image", g_image, "A picture."),
+	TAG("LottieView", g_lottie_view, "A Lottie animation (Bodymovin JSON), played: shapes, gradients, trim paths, masks, mattes, precompositions."),
 	TAG("TextInput", g_text_input, "One line of text to type."),
 	TAG("SpinBox", g_spin_box, "A number to type or to step."),
 	TAG("ComboBox", g_combo_box, "One choice in a list that drops down."),
@@ -727,7 +740,7 @@ static const rvn_schema_tag_t g_tags[] = {
 	TAG("PdfView", g_pdf_view, "The pages of a PDF document, scrolled and zoomed (drawn by PDFium, loaded at run time)."),
 	TAG("Chart", g_chart, "The charts of dashboards: a pie or a donut of Slice elements (Label, Value, Color), a gauge with Band elements (From, To, Color), a heatmap of Row elements (Label, Values), a sparkline of Values."),
 	TAG("Plot", g_plot, "Curves of X / Y data: Series elements (Name, Color, Line, LineWidth, Marker, MarkerSize, MarkerFilled, Step, Fill, XAxis, Axis, MaxPoints, X and Y lists or Points \"x,y x,y\"), Scatter elements, and DragLine elements (Axis, Value, Label, Color)."),
-	TAG("NodeGraph", g_node_graph, "Nodes linked by wires: Node elements (Input, Output, any widget), Link and Type elements."),
+	TAG("NodeGraph", g_node_graph, "Nodes linked by wires: Node elements (Input, Output, any widget), Link, Type and Group elements."),
 };
 
 static const rvn_schema_tag_t* rvn_schema_tag(const char* tag) {

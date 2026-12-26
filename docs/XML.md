@@ -161,6 +161,7 @@ for readability. The action fires on the main event of the widget:
 | Checkbox, Slider, SpinBox, ComboBox, TabView, Expander | the value changes |
 | TextInput | Enter is pressed |
 | ListView, TreeView, Table, TreeTable | a row is activated (double click or Enter) |
+| Image, LottieView | an animation that does not loop reaches its end |
 
 ```c
 static void on_save(Rid sender, const char* action, void* user_data) { ... }
@@ -304,7 +305,7 @@ panel uses the attributes that make sense for it.
 
 | Tag (aliases) | Attributes |
 |---|---|
-| `Label` (`Text`, `TextBlock`) | `Text`, `TextSize` (or `FontSize`), `Font` (path of a .ttf), `TextAlign` (`Left Center Right`), `Wrap`, `Color`, `Markdown` (`true`: the text is Markdown, see below), `Selectable` (`true`: the mouse selects the text and Ctrl+C copies it, as on a web page), `Mermaid` (`false`: the ```` ```mermaid ```` blocks of the Markdown are shown as code, not drawn as diagrams) |
+| `Label` (`Text`, `TextBlock`) | `Text`, `TextSize` (or `FontSize`), `Font` (path of a .ttf), `TextAlign` (`Left Center Right`), `Wrap`, `Color`, `Markdown` (`true`: the text is Markdown, see below), `Selectable` (`true`: the mouse selects the text and Ctrl+C copies it, as on a web page), `Mermaid` (`false`: the ```` ```mermaid ```` blocks of the Markdown are shown as code, not drawn as diagrams), `CodeCopy` (`false`: the fenced code blocks of the Markdown have no floating copy button) |
 | `Button` | `Text`, `Style` (`Default`, `Primary`, `Flat`) |
 | `Checkbox` (`CheckBox`) | `Text`, `Checked`, `Style` (`Check`, `Radio`, `Switch`). Radio boxes of the same parent are exclusive |
 | `Slider` | `Min`, `Max`, `Value`, `Step`, `Orientation` |
@@ -319,6 +320,7 @@ panel uses the attributes that make sense for it.
 | `TreeView` | nested `<Item Text="..." Expanded="true" Icon="raven:folder">` children |
 | `TreeTable` (`TreeGrid`) | a `Table` whose rows nest: the `Table` attributes and `<Column>` children, then nested `<Row Cells="a|b" Icon="raven:folder" Expanded="true" HasChildren="true">` children (`<Item>` is the same, `<Cell>` children for texts holding a '\|'), `GuideLines`, `TypeSearch` (default true); sorting sorts the children of each node, the hierarchy stays |
 | `Image` | `Source` (path of an image, or an icon of Raven: `raven:search`; an animated GIF or APNG plays), `Tint`, `Stretch` (`Fill Fit Cover None`), `Region` (`u0,v0,u1,v1`), `CornerRadius`, `Animate` (`false`: an animation stays on its first frame until `Rimage_play`), `Loop` (times it plays, `0` for forever; default: what the file says). Its action fires when an animation stops after its last play |
+| `LottieView` (`Lottie`, `LottieAnimation`) | `Source` (a Lottie .json file: Bodymovin, from After Effects or LottieFiles), `AutoPlay` (default `true`), `Loop` (default `true`; `false`: it stops on its last frame and fires its action), `Speed` (`1` as the file says, `2` twice as fast, negative backwards), `Stretch` (`Fill Fit Cover None`, default `Fit`), `Segment` (`from,to`: the frames played), `Frame` (from 0), `Progress` (0 to 1 of the segment). Shapes, gradients, trim paths, repeaters, masks, track mattes, parents and precompositions are drawn; text and image layers, effects and expressions are not |
 | `Separator` | `Orientation` (`Horizontal` line by default) |
 | `MenuBar` | `<Menu>` children; `Native` (`false`: drawn in the window on macOS too, instead of the menu bar of the system) |
 | `Menu` | `Text`; children `<MenuItem>`, `<Separator/>` and nested `<Menu>` |
@@ -346,8 +348,9 @@ looks for it in its menus when the keys are pressed.
 | `<Clip>` | `Start`, `Length` or `End`, `Label` (or the text of the element), `Color`, `Selected`; `Style` (`Solid`, `Gradient`, `Tint`, `Outline`) and the properties of the part `Clip` (`Glow`, `BorderColor`, `CornerRadius`, `Foreground`...) |
 | `<Key>` | `Time`, `Label`, `Color`; `Shape` and the properties of the part `Key` |
 | `<Marker>` | `Time`, `Label`, `Color`: a flag on the ruler; the properties of the part `Marker` |
-| `NodeGraph` | `Zoom`, `CenterX`, `CenterY`, `Grid` (`false`: no dots), `Flow` (`Auto`: the pulses along the links run while the pointer is over the graph; `true`: always; `false`: never), `ReadOnly`, `FrameAll` (`true`: starts with every node in view), `OnChanged`; its look (below): `Preset`, `LinkShape`, `LinkWidth`, `LinkGlow`, `PinShape`, `PinSize`, `GridStyle`, `GridSize`, `NodeRadius`, `HeaderStyle`, `HeaderHeight`, and any part with a dot (`Link.Glow`, `Node.ShadowSize`, `Header.Gradient`). Contains `<Node>`, `<Link>` and `<Type>` elements |
+| `NodeGraph` | `Zoom`, `CenterX`, `CenterY`, `Grid` (`false`: no dots), `Minimap` (`true`: the whole graph, small, in a corner), `Flow` (`Auto`: the pulses along the links run while the pointer is over the graph; `true`: always; `false`: never), `ReadOnly`, `FrameAll` (`true`: starts with every node in view), `OnChanged`; its look (below): `Preset`, `LinkShape`, `LinkWidth`, `LinkGlow`, `PinShape`, `PinSize`, `GridStyle`, `GridSize`, `NodeRadius`, `HeaderStyle`, `HeaderHeight`, and any part with a dot (`Link.Glow`, `Node.ShadowSize`, `Header.Gradient`). Contains `<Node>`, `<Link>`, `<Type>` and `<Group>` elements |
 | `<Node>` | `Name` (for the links and `Rnode_graph_find_node`), `Title`, `X`, `Y`, `Color` (of its header), `Selected`; `HeaderStyle`, `HeaderColor`, `HeaderGradient`, `TitleColor`, `Icon` (an image before the title), `Background`, `BorderColor`, `BorderWidth`, `CornerRadius`, `Glow`. Contains `<Input>` and `<Output>` elements, and any widgets: they are shown inside the node (several are stacked) |
+| `<Group>` | `Title`, `X`, `Y`, `Width`, `Height`, `Color`: a titled frame behind the nodes; dragged by its title, it takes along what is whole inside it |
 | `<Input>`, `<Output>` | `Name`, `Label`, `Type` (free text; pins of different types do not link, a pin without a type links to any); `Shape`, `Size`, `Color`, `Glow`, `LinkShape`, `LinkWidth`, `LinkColor` |
 | `<Link>` | `From="node.output"`, `To="node.input"`, after the nodes it links |
 | `<Type>` | `Name`, `Color`: the color of the pins of a type and of their links (without it, Raven picks one from the name); `Shape`, `Size`, `Glow`, `LinkShape`, `LinkWidth`, `LinkGlow` |

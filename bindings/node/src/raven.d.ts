@@ -1203,6 +1203,8 @@ export enum RWidgetType {
 	R_WIDGET_RICH_TEXT_EDITOR = 0x023B,
 	/** The picture of a media player, with controls (raven_controls.h, VIDEO AND SOUND). */
 	R_WIDGET_VIDEO_VIEW = 0x023C,
+	/** A Lottie animation (Bodymovin JSON from After Effects or LottieFiles), played (raven_controls.h). */
+	R_WIDGET_LOTTIE_VIEW = 0x023D,
 }
 export const R_WIDGET_VBOX: RWidgetType.R_WIDGET_VBOX;
 export const R_WIDGET_HBOX: RWidgetType.R_WIDGET_HBOX;
@@ -1265,6 +1267,7 @@ export const R_WIDGET_MERMAID_VIEW: RWidgetType.R_WIDGET_MERMAID_VIEW;
 export const R_WIDGET_TREE_TABLE: RWidgetType.R_WIDGET_TREE_TABLE;
 export const R_WIDGET_RICH_TEXT_EDITOR: RWidgetType.R_WIDGET_RICH_TEXT_EDITOR;
 export const R_WIDGET_VIDEO_VIEW: RWidgetType.R_WIDGET_VIDEO_VIEW;
+export const R_WIDGET_LOTTIE_VIEW: RWidgetType.R_WIDGET_LOTTIE_VIEW;
 
 export enum RHAlign {
 	R_HALIGN_FILL = 0x0240,
@@ -1717,6 +1720,16 @@ export const R_MEDIA_EVENT_TIME: RMediaEvent.R_MEDIA_EVENT_TIME;
 export const R_MEDIA_EVENT_ENDED: RMediaEvent.R_MEDIA_EVENT_ENDED;
 export const R_MEDIA_EVENT_ERROR: RMediaEvent.R_MEDIA_EVENT_ERROR;
 
+/** What happened to the playback of a LottieView (RLottieCallback). */
+export enum RLottieEvent {
+	/** It played to the end of its segment (to its start, played backwards) and stopped there. */
+	R_LOTTIE_COMPLETE = 0x0E80,
+	/** It reached the end of its segment and starts it again (Loop). */
+	R_LOTTIE_LOOP = 0x0E81,
+}
+export const R_LOTTIE_COMPLETE: RLottieEvent.R_LOTTIE_COMPLETE;
+export const R_LOTTIE_LOOP: RLottieEvent.R_LOTTIE_LOOP;
+
 /** How the rows of a Table are selected (Rtable_set_selection_mode). */
 export enum RTableSelectionMode {
 	/** One row at a time (the default). */
@@ -1849,9 +1862,19 @@ export enum RSearchFlags {
 	R_SEARCH_MATCH_CASE = 1,
 	/** A match is a whole word: "for" does not find the start of "format". */
 	R_SEARCH_WHOLE_WORD = 2,
+	/**
+	 * The query is a regular expression: . [a-z] [^a-z] \d \w \s \b ^ $
+	 * (...) (?:...) a|b * + ? {n,m}, and lazy with a ? after. No back
+	 * reference inside the expression and no look-around: in exchange, the
+	 * time of a search only grows with the text, whatever the expression.
+	 * A match is never empty. In the replacement, $1 to $9 are the groups,
+	 * $0 the whole match, $$ a dollar, \n a line break, \t a tab.
+	 */
+	R_SEARCH_REGEX = 4,
 }
 export const R_SEARCH_MATCH_CASE: RSearchFlags.R_SEARCH_MATCH_CASE;
 export const R_SEARCH_WHOLE_WORD: RSearchFlags.R_SEARCH_WHOLE_WORD;
+export const R_SEARCH_REGEX: RSearchFlags.R_SEARCH_REGEX;
 
 /** What a marker says about the text it underlines. */
 export enum RMarkerKind {
@@ -3858,6 +3881,12 @@ export type RSliderChangedCallback = (slider: Rid, value: number, user_data: Poi
 
 /** Called when the animation stops after its last play (at the next frame), before the action of the image. */
 export type RImageFinishedCallback = (image: Rid, user_data: Pointer | null) => void;
+
+/**
+ * Called at the next frame when the animation completes (then the
+ * action of the view is fired) and each time it loops.
+ */
+export type RLottieCallback = (view: Rid, event: RLottieEvent, user_data: Pointer | null) => void;
 
 export type RTextChangedCallback = (text_input: Rid, text: string | null, user_data: Pointer | null) => void;
 
@@ -6222,6 +6251,15 @@ export function Rlabel_set_mermaid(label: Rid, enabled: number): void;
 
 export function Rlabel_get_mermaid(label: Rid): number;
 
+/**
+ * Markdown: shows a floating copy button in the top-right corner
+ * of fenced code blocks (on by default; CodeCopy="false" in XML turns it
+ * off). Clicking it copies the raw code of the block to the clipboard.
+ */
+export function Rlabel_set_code_copy(label: Rid, enabled: number): void;
+
+export function Rlabel_get_code_copy(label: Rid): number;
+
 export function Rlabel_set_link_callback(label: Rid, callback: RLabelLinkCallback | PointerLike | null, user_data?: RPointer): void;
 
 /** The text of a Markdown label without its marks, as a reader sees it. Valid until the next call. */
@@ -6360,6 +6398,111 @@ export function Rimage_set_loop_count(image: Rid, count: number): void;
 export function Rimage_get_loop_count(image: Rid): number;
 
 export function Rimage_set_finished_callback(image: Rid, callback: RImageFinishedCallback | PointerLike | null, user_data?: RPointer): void;
+
+/** A LottieView with no animation; it plays the one it is given (Rlottie_view_load_file). */
+export function Rlottie_view_create(): Rid;
+
+/**
+ * Loads a Lottie file (.json) and plays it from its start unless
+ * autoplay is off. XML: Source (relative to the XML file).
+ * Returns: R_FALSE when it cannot be read or is not a Lottie animation (Rlottie_view_get_error); the view is then empty.
+ */
+export function Rlottie_view_load_file(view: Rid, path: string | null): number;
+
+/** Loads a Lottie animation held in memory (the JSON text, `size` bytes). Returns: R_FALSE as Rlottie_view_load_file. */
+export function Rlottie_view_load_data(view: Rid, data: NodeJS.TypedArray | null): number;
+
+/** R_TRUE when the view holds an animation. */
+export function Rlottie_view_is_loaded(view: Rid): number;
+
+/** Returns: Why the last load failed (with the byte of the JSON where it went wrong), or "". */
+export function Rlottie_view_get_error(view: Rid): string | null;
+
+/** Returns: The name the file gives the animation ("nm"), or "". */
+export function Rlottie_view_get_name(view: Rid): string | null;
+
+/** Plays from the frame it is on (from the start of its segment again when it had completed). */
+export function Rlottie_view_play(view: Rid): void;
+
+/** Stops on the frame it is on. */
+export function Rlottie_view_pause(view: Rid): void;
+
+/** Stops and goes back to the start of its segment (its end, played backwards). */
+export function Rlottie_view_stop(view: Rid): void;
+
+export function Rlottie_view_is_playing(view: Rid): number;
+
+/** R_FALSE: an animation loaded waits for Rlottie_view_play (default R_TRUE). XML: AutoPlay. */
+export function Rlottie_view_set_autoplay(view: Rid, autoplay: number): void;
+
+/** Shows a frame (from 0 to Rlottie_view_get_frame_count; fractions allowed), playing on from it if it plays. XML: Frame. */
+export function Rlottie_view_set_frame(view: Rid, frame: number): void;
+
+export function Rlottie_view_get_frame(view: Rid): number;
+
+/** Shows the frame at `progress` (0..1) of its segment. XML: Progress. */
+export function Rlottie_view_set_progress(view: Rid, progress: number): void;
+
+export function Rlottie_view_get_progress(view: Rid): number;
+
+/** R_TRUE (the default): it starts its segment again when it reaches its end; R_FALSE: it stops there. XML: Loop. */
+export function Rlottie_view_set_loop(view: Rid, loop: number): void;
+
+export function Rlottie_view_get_loop(view: Rid): number;
+
+/** Speed of the playback (1: as the file says, 2: twice as fast, negative: backwards). XML: Speed. */
+export function Rlottie_view_set_speed(view: Rid, speed: number): void;
+
+export function Rlottie_view_get_speed(view: Rid): number;
+
+/**
+ * Plays only the frames from `from_frame` to `to_frame` (an intro,
+ * then a loop of its middle). `to_frame` <= `from_frame` plays the whole
+ * animation again. XML: Segment="from, to".
+ */
+export function Rlottie_view_set_segment(view: Rid, from_frame: number, to_frame: number): void;
+
+export function Rlottie_view_get_segment(view: Rid): [from_frame: number, to_frame: number];
+
+/** Returns: The frames of the animation (its end frame); 0 without an animation. */
+export function Rlottie_view_get_frame_count(view: Rid): number;
+
+/** Returns: The frames per second of the animation. */
+export function Rlottie_view_get_frame_rate(view: Rid): number;
+
+/** Returns: The seconds one play of the whole animation lasts at speed 1. */
+export function Rlottie_view_get_duration(view: Rid): number;
+
+/** The size of the animation, in its units (the size the view asks for unless it is given one). */
+export function Rlottie_view_get_size(view: Rid): [width: number, height: number];
+
+/** How the animation fits the view (default R_STRETCH_FIT), as an Image. XML: Stretch. */
+export function Rlottie_view_set_stretch(view: Rid, stretch: RStretch): void;
+
+export function Rlottie_view_set_callback(view: Rid, callback: RLottieCallback | PointerLike | null, user_data?: RPointer): void;
+
+/**
+ * Draws a frame of its animation into tightly packed RGBA8 pixels,
+ * fitted in `width` x `height` (at most 4096 each), whatever the view
+ * shows: a texture of the application, a test.
+ * Returns: The pixels, to release with Rpixels_free; NULL without an animation.
+ */
+export function Rlottie_view_render(view: Rid, frame: number, width: number, height: number): Pointer | null;
+
+/**
+ * Draws a frame of a Lottie animation held in memory into tightly
+ * packed RGBA8 pixels, fitted in `width` x `height`, without a widget.
+ * Thread-safe.
+ * Returns: The pixels, to release with Rpixels_free; NULL when the data is not a Lottie animation.
+ */
+export function Rlottie_render(data: NodeJS.TypedArray | null, frame: number, width: number, height: number): Pointer | null;
+
+/**
+ * Reads what a Lottie animation held in memory is: its size, its
+ * frames per second and its frames. Each pointer may be NULL. Thread-safe.
+ * Returns: R_FALSE when the data is not a Lottie animation.
+ */
+export function Rlottie_get_info(data: NodeJS.TypedArray | null): [result: number, width: number, height: number, frame_rate: number, frame_count: number];
 
 export function Rtext_input_set_text(text_input: Rid, text: string | null): void;
 
@@ -8471,6 +8614,9 @@ export function Rtext_editor_get_search(editor: Rid): string | null;
 /** Returns: The RSearchFlags of the search. */
 export function Rtext_editor_get_search_flags(editor: Rid): number;
 
+/** Returns: What is wrong with the regular expression searched for (R_SEARCH_REGEX), in English; "" when it is valid. An expression that is not valid finds nothing. */
+export function Rtext_editor_get_search_error(editor: Rid): string | null;
+
 /**
  * Selects the next match after the selection (or the cursor),
  * going on from the start of the text after its end, and scrolls to it.
@@ -8497,8 +8643,9 @@ export function Rtext_editor_get_match(editor: Rid, index: number): [result: num
 export function Rtext_editor_select_match(editor: Rid, index: number): number;
 
 /**
- * Replaces the selected match by `replacement`, as one step of
- * the history, then selects the next match. When the selection is not a
+ * Replaces the selected match by `replacement` (where $1 is a
+ * group of a regular expression: R_SEARCH_REGEX), as one step of the
+ * history, then selects the next match. When the selection is not a
  * match, only selects the next one (the user sees what will be replaced).
  * Returns R_TRUE when something was replaced. As with
  * Rtext_editor_insert_text, the changed callback is called.
@@ -9364,6 +9511,39 @@ export function Rnode_graph_get_link_input(graph: Rid, link: number): number;
 /** Returns: The link that arrives at an input pin, or 0. */
 export function Rnode_graph_get_input_link(graph: Rid, input_pin: number): number;
 
+/**
+ * Adds a group: a titled frame behind the nodes, to say what a part
+ * of the graph is for. Dragged by its title, it takes along the nodes and
+ * the groups that are whole inside it; its corner resizes it. x, y: its
+ * top-left corner on the canvas. Returns its number (never that of a
+ * node), or 0.
+ */
+export function Rnode_graph_add_group(graph: Rid, title: string | null, x: number, y: number, width: number, height: number): number;
+
+/** Removes a group; what it holds stays. */
+export function Rnode_graph_remove_group(graph: Rid, group: number): void;
+
+export function Rnode_graph_get_group_count(graph: Rid): number;
+
+export function Rnode_graph_get_group(graph: Rid, index: number): number;
+
+export function Rnode_graph_set_group_title(graph: Rid, group: number, title: string | null): void;
+
+export function Rnode_graph_get_group_title(graph: Rid, group: number): string | null;
+
+/** Moves or resizes a group alone: the nodes stay where they are. */
+export function Rnode_graph_set_group_rect(graph: Rid, group: number, x: number, y: number, width: number, height: number): void;
+
+export function Rnode_graph_get_group_rect(graph: Rid, group: number): [x: number, y: number, width: number, height: number];
+
+/** Color of the frame and of its title; a negative component restores the color of the look. */
+export function Rnode_graph_set_group_color(graph: Rid, group: number, r: number, g: number, b: number): void;
+
+export function Rnode_graph_is_group_selected(graph: Rid, group: number): number;
+
+/** The group under a point of the widget (x, y as in the events), the smallest of several, or 0 (a menu for a group). */
+export function Rnode_graph_get_group_at(graph: Rid, x: number, y: number): number;
+
 /** What the middle of the widget shows: a point of the canvas, and how large (1 = one unit per logical unit). */
 export function Rnode_graph_set_view(graph: Rid, center_x: number, center_y: number, zoom: number): void;
 
@@ -9379,6 +9559,16 @@ export function Rnode_graph_frame_all(graph: Rid): void;
 
 /** R_FALSE hides the grid of dots (shown by default). */
 export function Rnode_graph_set_grid_visible(graph: Rid, visible: number): void;
+
+/**
+ * R_TRUE shows the whole graph, small, in the bottom right corner
+ * (Minimap="true" in XML; hidden by default): its nodes in their colors,
+ * and a frame around what the widget shows. A press there brings the
+ * view, a drag moves it. A graph too small for it does not show it.
+ */
+export function Rnode_graph_set_minimap(graph: Rid, visible: number): void;
+
+export function Rnode_graph_get_minimap(graph: Rid): number;
 
 /**
  * The pulses of light that run along the links, from output to
@@ -9425,6 +9615,16 @@ export function Rnode_graph_set_selection_callback(graph: Rid, callback: RNodeGr
  * links: the application decides whether nodes can be deleted.
  */
 export function Rnode_graph_set_removed_callback(graph: Rid, callback: RNodeGraphItemCallback | PointerLike | null, user_data?: RPointer): void;
+
+/** Called for each group the user moved or resized, when the button is released; the nodes that moved with it are told as usual. */
+export function Rnode_graph_set_group_changed_callback(graph: Rid, callback: RNodeGraphItemCallback | PointerLike | null, user_data?: RPointer): void;
+
+/**
+ * Called when the user deletes a selected group (the Delete key),
+ * before it is removed. Without this callback the Delete key leaves the
+ * groups.
+ */
+export function Rnode_graph_set_group_removed_callback(graph: Rid, callback: RNodeGraphItemCallback | PointerLike | null, user_data?: RPointer): void;
 
 /** Called when the user double-clicks a node (to open what it stands for). */
 export function Rnode_graph_set_activated_callback(graph: Rid, callback: RNodeGraphItemCallback | PointerLike | null, user_data?: RPointer): void;
@@ -10128,7 +10328,7 @@ export function Rshare_show(desc: RShareDesc | null, callback: RDeviceCallback |
  * set they are kept (Android: also across further restarts, for a day).
  * `callback` NULL keeps them again. Forgotten by Rshutdown.
  */
-export function Rdevice_set_restored_callback(callback: RDeviceRestoredCallback | Pointer | null, user_data?: RPointer): void;
+export function Rdevice_set_restored_callback(callback: RDeviceRestoredCallback | PointerLike | null, user_data?: RPointer): void;
 
 /** Shows a texture. R_INVALID_ID shows nothing. */
 export function Rviewport_set_texture(viewport: Rid, texture: Rid): void;

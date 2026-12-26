@@ -806,6 +806,8 @@ const RWidgetType R_WIDGET_TREE_TABLE = 0x023A;
 const RWidgetType R_WIDGET_RICH_TEXT_EDITOR = 0x023B;
 <* The picture of a media player, with controls (raven_controls.h, VIDEO AND SOUND). *>
 const RWidgetType R_WIDGET_VIDEO_VIEW = 0x023C;
+<* A Lottie animation (Bodymovin JSON from After Effects or LottieFiles), played (raven_controls.h). *>
+const RWidgetType R_WIDGET_LOTTIE_VIEW = 0x023D;
 
 alias RHAlign = CInt;
 const RHAlign R_HALIGN_FILL = 0x0240;
@@ -1105,6 +1107,13 @@ const RMediaEvent R_MEDIA_EVENT_ENDED = 0x0CDB;
 <* It cannot be played: a missing file, a format the system does not read... (Rmedia_player_get_error). *>
 const RMediaEvent R_MEDIA_EVENT_ERROR = 0x0CDC;
 
+<* What happened to the playback of a LottieView (RLottieCallback). *>
+alias RLottieEvent = CInt;
+<* It played to the end of its segment (to its start, played backwards) and stopped there. *>
+const RLottieEvent R_LOTTIE_COMPLETE = 0x0E80;
+<* It reached the end of its segment and starts it again (Loop). *>
+const RLottieEvent R_LOTTIE_LOOP = 0x0E81;
+
 <* How the rows of a Table are selected (Rtable_set_selection_mode). *>
 alias RTableSelectionMode = CInt;
 <* One row at a time (the default). *>
@@ -1197,6 +1206,15 @@ alias RSearchFlags = CInt;
 const RSearchFlags R_SEARCH_MATCH_CASE = 1;
 <* A match is a whole word: "for" does not find the start of "format". *>
 const RSearchFlags R_SEARCH_WHOLE_WORD = 2;
+<*
+ The query is a regular expression: . [a-z] [^a-z] \d \w \s \b ^ $
+ (...) (?:...) a|b * + ? {n,m}, and lazy with a ? after. No back
+ reference inside the expression and no look-around: in exchange, the
+ time of a search only grows with the text, whatever the expression.
+ A match is never empty. In the replacement, $1 to $9 are the groups,
+ $0 the whole match, $$ a dollar, \n a line break, \t a tab.
+*>
+const RSearchFlags R_SEARCH_REGEX = 4;
 
 <* What a marker says about the text it underlines. *>
 alias RMarkerKind = CInt;
@@ -1821,6 +1839,11 @@ alias RCheckboxChangedCallback = fn void(Rid checkbox, CInt checked, void* user_
 alias RSliderChangedCallback = fn void(Rid slider, float value, void* user_data);
 <* Called when the animation stops after its last play (at the next frame), before the action of the image. *>
 alias RImageFinishedCallback = fn void(Rid image, void* user_data);
+<*
+ Called at the next frame when the animation completes (then the
+ action of the view is fired) and each time it loops.
+*>
+alias RLottieCallback = fn void(Rid view, RLottieEvent event, void* user_data);
 alias RTextChangedCallback = fn void(Rid text_input, char* text, void* user_data);
 alias RSpinBoxChangedCallback = fn void(Rid spin_box, double value, void* user_data);
 alias RComboBoxChangedCallback = fn void(Rid combo_box, CInt index, void* user_data);
@@ -5059,6 +5082,15 @@ extern fn void r_label_set_mermaid(Rid label, CInt enabled) @cname("Rlabel_set_m
 
 extern fn CInt r_label_get_mermaid(Rid label) @cname("Rlabel_get_mermaid");
 
+<*
+ Markdown: shows a floating copy button in the top-right corner
+ of fenced code blocks (on by default; CodeCopy="false" in XML turns it
+ off). Clicking it copies the raw code of the block to the clipboard.
+*>
+extern fn void r_label_set_code_copy(Rid label, CInt enabled) @cname("Rlabel_set_code_copy");
+
+extern fn CInt r_label_get_code_copy(Rid label) @cname("Rlabel_get_code_copy");
+
 extern fn void r_label_set_link_callback(Rid label, RLabelLinkCallback callback, void* user_data) @cname("Rlabel_set_link_callback");
 
 <* The text of a Markdown label without its marks, as a reader sees it. Valid until the next call. *>
@@ -5197,6 +5229,111 @@ extern fn void r_image_set_loop_count(Rid image, CInt count) @cname("Rimage_set_
 extern fn CInt r_image_get_loop_count(Rid image) @cname("Rimage_get_loop_count");
 
 extern fn void r_image_set_finished_callback(Rid image, RImageFinishedCallback callback, void* user_data) @cname("Rimage_set_finished_callback");
+
+<* A LottieView with no animation; it plays the one it is given (Rlottie_view_load_file). *>
+extern fn Rid r_lottie_view_create() @cname("Rlottie_view_create");
+
+<*
+ Loads a Lottie file (.json) and plays it from its start unless
+ autoplay is off. XML: Source (relative to the XML file).
+ Returns R_FALSE when it cannot be read or is not a Lottie animation (Rlottie_view_get_error); the view is then empty.
+*>
+extern fn CInt r_lottie_view_load_file(Rid view, char* path) @cname("Rlottie_view_load_file");
+
+<* Loads a Lottie animation held in memory (the JSON text, `size` bytes). @return R_FALSE as Rlottie_view_load_file. *>
+extern fn CInt r_lottie_view_load_data(Rid view, void* data, usz size) @cname("Rlottie_view_load_data");
+
+<* R_TRUE when the view holds an animation. *>
+extern fn CInt r_lottie_view_is_loaded(Rid view) @cname("Rlottie_view_is_loaded");
+
+<* Returns Why the last load failed (with the byte of the JSON where it went wrong), or "". *>
+extern fn char* r_lottie_view_get_error(Rid view) @cname("Rlottie_view_get_error");
+
+<* Returns The name the file gives the animation ("nm"), or "". *>
+extern fn char* r_lottie_view_get_name(Rid view) @cname("Rlottie_view_get_name");
+
+<* Plays from the frame it is on (from the start of its segment again when it had completed). *>
+extern fn void r_lottie_view_play(Rid view) @cname("Rlottie_view_play");
+
+<* Stops on the frame it is on. *>
+extern fn void r_lottie_view_pause(Rid view) @cname("Rlottie_view_pause");
+
+<* Stops and goes back to the start of its segment (its end, played backwards). *>
+extern fn void r_lottie_view_stop(Rid view) @cname("Rlottie_view_stop");
+
+extern fn CInt r_lottie_view_is_playing(Rid view) @cname("Rlottie_view_is_playing");
+
+<* R_FALSE: an animation loaded waits for Rlottie_view_play (default R_TRUE). XML: AutoPlay. *>
+extern fn void r_lottie_view_set_autoplay(Rid view, CInt autoplay) @cname("Rlottie_view_set_autoplay");
+
+<* Shows a frame (from 0 to Rlottie_view_get_frame_count; fractions allowed), playing on from it if it plays. XML: Frame. *>
+extern fn void r_lottie_view_set_frame(Rid view, double frame) @cname("Rlottie_view_set_frame");
+
+extern fn double r_lottie_view_get_frame(Rid view) @cname("Rlottie_view_get_frame");
+
+<* Shows the frame at `progress` (0..1) of its segment. XML: Progress. *>
+extern fn void r_lottie_view_set_progress(Rid view, double progress) @cname("Rlottie_view_set_progress");
+
+extern fn double r_lottie_view_get_progress(Rid view) @cname("Rlottie_view_get_progress");
+
+<* R_TRUE (the default): it starts its segment again when it reaches its end; R_FALSE: it stops there. XML: Loop. *>
+extern fn void r_lottie_view_set_loop(Rid view, CInt loop) @cname("Rlottie_view_set_loop");
+
+extern fn CInt r_lottie_view_get_loop(Rid view) @cname("Rlottie_view_get_loop");
+
+<* Speed of the playback (1: as the file says, 2: twice as fast, negative: backwards). XML: Speed. *>
+extern fn void r_lottie_view_set_speed(Rid view, float speed) @cname("Rlottie_view_set_speed");
+
+extern fn float r_lottie_view_get_speed(Rid view) @cname("Rlottie_view_get_speed");
+
+<*
+ Plays only the frames from `from_frame` to `to_frame` (an intro,
+ then a loop of its middle). `to_frame` <= `from_frame` plays the whole
+ animation again. XML: Segment="from, to".
+*>
+extern fn void r_lottie_view_set_segment(Rid view, double from_frame, double to_frame) @cname("Rlottie_view_set_segment");
+
+extern fn void r_lottie_view_get_segment(Rid view, double* from_frame, double* to_frame) @cname("Rlottie_view_get_segment");
+
+<* Returns The frames of the animation (its end frame); 0 without an animation. *>
+extern fn double r_lottie_view_get_frame_count(Rid view) @cname("Rlottie_view_get_frame_count");
+
+<* Returns The frames per second of the animation. *>
+extern fn float r_lottie_view_get_frame_rate(Rid view) @cname("Rlottie_view_get_frame_rate");
+
+<* Returns The seconds one play of the whole animation lasts at speed 1. *>
+extern fn double r_lottie_view_get_duration(Rid view) @cname("Rlottie_view_get_duration");
+
+<* The size of the animation, in its units (the size the view asks for unless it is given one). *>
+extern fn void r_lottie_view_get_size(Rid view, float* width, float* height) @cname("Rlottie_view_get_size");
+
+<* How the animation fits the view (default R_STRETCH_FIT), as an Image. XML: Stretch. *>
+extern fn void r_lottie_view_set_stretch(Rid view, RStretch stretch) @cname("Rlottie_view_set_stretch");
+
+extern fn void r_lottie_view_set_callback(Rid view, RLottieCallback callback, void* user_data) @cname("Rlottie_view_set_callback");
+
+<*
+ Draws a frame of its animation into tightly packed RGBA8 pixels,
+ fitted in `width` x `height` (at most 4096 each), whatever the view
+ shows: a texture of the application, a test.
+ Returns The pixels, to release with Rpixels_free; NULL without an animation.
+*>
+extern fn char* r_lottie_view_render(Rid view, double frame, CInt width, CInt height) @cname("Rlottie_view_render");
+
+<*
+ Draws a frame of a Lottie animation held in memory into tightly
+ packed RGBA8 pixels, fitted in `width` x `height`, without a widget.
+ Thread-safe.
+ Returns The pixels, to release with Rpixels_free; NULL when the data is not a Lottie animation.
+*>
+extern fn char* r_lottie_render(void* data, usz size, double frame, CInt width, CInt height) @cname("Rlottie_render");
+
+<*
+ Reads what a Lottie animation held in memory is: its size, its
+ frames per second and its frames. Each pointer may be NULL. Thread-safe.
+ Returns R_FALSE when the data is not a Lottie animation.
+*>
+extern fn CInt r_lottie_get_info(void* data, usz size, float* width, float* height, float* frame_rate, double* frame_count) @cname("Rlottie_get_info");
 
 extern fn void r_text_input_set_text(Rid text_input, char* text) @cname("Rtext_input_set_text");
 
@@ -7281,6 +7418,9 @@ extern fn char* r_text_editor_get_search(Rid editor) @cname("Rtext_editor_get_se
 <* Returns The RSearchFlags of the search. *>
 extern fn Ruint r_text_editor_get_search_flags(Rid editor) @cname("Rtext_editor_get_search_flags");
 
+<* Returns What is wrong with the regular expression searched for (R_SEARCH_REGEX), in English; "" when it is valid. An expression that is not valid finds nothing. *>
+extern fn char* r_text_editor_get_search_error(Rid editor) @cname("Rtext_editor_get_search_error");
+
 <*
  Selects the next match after the selection (or the cursor),
  going on from the start of the text after its end, and scrolls to it.
@@ -7307,8 +7447,9 @@ extern fn CInt r_text_editor_get_match(Rid editor, CInt index, CInt* line, CInt*
 extern fn CInt r_text_editor_select_match(Rid editor, CInt index) @cname("Rtext_editor_select_match");
 
 <*
- Replaces the selected match by `replacement`, as one step of
- the history, then selects the next match. When the selection is not a
+ Replaces the selected match by `replacement` (where $1 is a
+ group of a regular expression: R_SEARCH_REGEX), as one step of the
+ history, then selects the next match. When the selection is not a
  match, only selects the next one (the user sees what will be replaced).
  Returns R_TRUE when something was replaced. As with
  Rtext_editor_insert_text, the changed callback is called.
@@ -8140,6 +8281,39 @@ extern fn CInt r_node_graph_get_link_input(Rid graph, CInt link) @cname("Rnode_g
 <* Returns The link that arrives at an input pin, or 0. *>
 extern fn CInt r_node_graph_get_input_link(Rid graph, CInt input_pin) @cname("Rnode_graph_get_input_link");
 
+<*
+ Adds a group: a titled frame behind the nodes, to say what a part
+ of the graph is for. Dragged by its title, it takes along the nodes and
+ the groups that are whole inside it; its corner resizes it. x, y: its
+ top-left corner on the canvas. Returns its number (never that of a
+ node), or 0.
+*>
+extern fn CInt r_node_graph_add_group(Rid graph, char* title, float x, float y, float width, float height) @cname("Rnode_graph_add_group");
+
+<* Removes a group; what it holds stays. *>
+extern fn void r_node_graph_remove_group(Rid graph, CInt group) @cname("Rnode_graph_remove_group");
+
+extern fn CInt r_node_graph_get_group_count(Rid graph) @cname("Rnode_graph_get_group_count");
+
+extern fn CInt r_node_graph_get_group(Rid graph, CInt index) @cname("Rnode_graph_get_group");
+
+extern fn void r_node_graph_set_group_title(Rid graph, CInt group, char* title) @cname("Rnode_graph_set_group_title");
+
+extern fn char* r_node_graph_get_group_title(Rid graph, CInt group) @cname("Rnode_graph_get_group_title");
+
+<* Moves or resizes a group alone: the nodes stay where they are. *>
+extern fn void r_node_graph_set_group_rect(Rid graph, CInt group, float x, float y, float width, float height) @cname("Rnode_graph_set_group_rect");
+
+extern fn void r_node_graph_get_group_rect(Rid graph, CInt group, float* x, float* y, float* width, float* height) @cname("Rnode_graph_get_group_rect");
+
+<* Color of the frame and of its title; a negative component restores the color of the look. *>
+extern fn void r_node_graph_set_group_color(Rid graph, CInt group, float r, float g, float b) @cname("Rnode_graph_set_group_color");
+
+extern fn CInt r_node_graph_is_group_selected(Rid graph, CInt group) @cname("Rnode_graph_is_group_selected");
+
+<* The group under a point of the widget (x, y as in the events), the smallest of several, or 0 (a menu for a group). *>
+extern fn CInt r_node_graph_get_group_at(Rid graph, float x, float y) @cname("Rnode_graph_get_group_at");
+
 <* What the middle of the widget shows: a point of the canvas, and how large (1 = one unit per logical unit). *>
 extern fn void r_node_graph_set_view(Rid graph, float center_x, float center_y, float zoom) @cname("Rnode_graph_set_view");
 
@@ -8155,6 +8329,16 @@ extern fn void r_node_graph_frame_all(Rid graph) @cname("Rnode_graph_frame_all")
 
 <* R_FALSE hides the grid of dots (shown by default). *>
 extern fn void r_node_graph_set_grid_visible(Rid graph, CInt visible) @cname("Rnode_graph_set_grid_visible");
+
+<*
+ R_TRUE shows the whole graph, small, in the bottom right corner
+ (Minimap="true" in XML; hidden by default): its nodes in their colors,
+ and a frame around what the widget shows. A press there brings the
+ view, a drag moves it. A graph too small for it does not show it.
+*>
+extern fn void r_node_graph_set_minimap(Rid graph, CInt visible) @cname("Rnode_graph_set_minimap");
+
+extern fn CInt r_node_graph_get_minimap(Rid graph) @cname("Rnode_graph_get_minimap");
 
 <*
  The pulses of light that run along the links, from output to
@@ -8201,6 +8385,16 @@ extern fn void r_node_graph_set_selection_callback(Rid graph, RNodeGraphItemCall
  links: the application decides whether nodes can be deleted.
 *>
 extern fn void r_node_graph_set_removed_callback(Rid graph, RNodeGraphItemCallback callback, void* user_data) @cname("Rnode_graph_set_removed_callback");
+
+<* Called for each group the user moved or resized, when the button is released; the nodes that moved with it are told as usual. *>
+extern fn void r_node_graph_set_group_changed_callback(Rid graph, RNodeGraphItemCallback callback, void* user_data) @cname("Rnode_graph_set_group_changed_callback");
+
+<*
+ Called when the user deletes a selected group (the Delete key),
+ before it is removed. Without this callback the Delete key leaves the
+ groups.
+*>
+extern fn void r_node_graph_set_group_removed_callback(Rid graph, RNodeGraphItemCallback callback, void* user_data) @cname("Rnode_graph_set_group_removed_callback");
 
 <* Called when the user double-clicks a node (to open what it stands for). *>
 extern fn void r_node_graph_set_activated_callback(Rid graph, RNodeGraphItemCallback callback, void* user_data) @cname("Rnode_graph_set_activated_callback");

@@ -963,6 +963,8 @@ constset WidgetType : CInt
 	RICH_TEXT_EDITOR = 0x023B,
 	<* The picture of a media player, with controls (raven_controls.h, VIDEO AND SOUND). *>
 	VIDEO_VIEW = 0x023C,
+	<* A Lottie animation (Bodymovin JSON from After Effects or LottieFiles), played (raven_controls.h). *>
+	LOTTIE_VIEW = 0x023D,
 }
 
 constset HAlign : CInt
@@ -1327,6 +1329,15 @@ constset MediaEvent : CInt
 	ERROR = 0x0CDC,
 }
 
+<* What happened to the playback of a LottieView (RLottieCallback). *>
+constset LottieEvent : CInt
+{
+	<* It played to the end of its segment (to its start, played backwards) and stopped there. *>
+	COMPLETE = 0x0E80,
+	<* It reached the end of its segment and starts it again (Loop). *>
+	LOOP = 0x0E81,
+}
+
 <* How the rows of a Table are selected (Rtable_set_selection_mode). *>
 constset TableSelectionMode : CInt
 {
@@ -1435,6 +1446,15 @@ constset SearchFlags : CInt
 	MATCH_CASE = 1,
 	<* A match is a whole word: "for" does not find the start of "format". *>
 	WHOLE_WORD = 2,
+	<*
+	 The query is a regular expression: . [a-z] [^a-z] \d \w \s \b ^ $
+	 (...) (?:...) a|b * + ? {n,m}, and lazy with a ? after. No back
+	 reference inside the expression and no look-around: in exchange, the
+	 time of a search only grows with the text, whatever the expression.
+	 A match is never empty. In the replacement, $1 to $9 are the groups,
+	 $0 the whole match, $$ a dollar, \n a line break, \t a tab.
+	*>
+	REGEX = 4,
 }
 
 <* Whether every flag of `flags` is set. *>
@@ -2161,6 +2181,11 @@ alias CheckboxChangedCallback = fn void(Id checkbox, CInt checked, void* user_da
 alias SliderChangedCallback = fn void(Id slider, float value, void* user_data);
 <* Called when the animation stops after its last play (at the next frame), before the action of the image. *>
 alias ImageFinishedCallback = fn void(Id image, void* user_data);
+<*
+ Called at the next frame when the animation completes (then the
+ action of the view is fired) and each time it loops.
+*>
+alias LottieCallback = fn void(Id view, LottieEvent event, void* user_data);
 alias TextChangedCallback = fn void(Id text_input, ZString text, void* user_data);
 alias SpinBoxChangedCallback = fn void(Id spin_box, double value, void* user_data);
 alias ComboBoxChangedCallback = fn void(Id combo_box, CInt index, void* user_data);
@@ -3945,6 +3970,15 @@ fn void Label.set_mermaid(self, bool enabled) @inline => c::r_label_set_mermaid(
 
 fn CInt Label.get_mermaid(self) @inline => c::r_label_get_mermaid((c::Rid)self);
 
+<*
+ Markdown: shows a floating copy button in the top-right corner
+ of fenced code blocks (on by default; CodeCopy="false" in XML turns it
+ off). Clicking it copies the raw code of the block to the clipboard.
+*>
+fn void Label.set_code_copy(self, bool enabled) @inline => c::r_label_set_code_copy((c::Rid)self, (CInt)enabled);
+
+fn CInt Label.get_code_copy(self) @inline => c::r_label_get_code_copy((c::Rid)self);
+
 fn void Label.set_link_callback(self, LabelLinkCallback callback, void* user_data) @inline => c::r_label_set_link_callback((c::Rid)self, (c::RLabelLinkCallback)callback, user_data);
 
 <* The text of a Markdown label without its marks, as a reader sees it. Valid until the next call. *>
@@ -4954,6 +4988,9 @@ fn ZString TextEditor.get_search(self) @inline => (ZString)c::r_text_editor_get_
 <* Returns The RSearchFlags of the search. *>
 fn SearchFlags TextEditor.get_search_flags(self) @inline => (SearchFlags)c::r_text_editor_get_search_flags((c::Rid)self);
 
+<* Returns What is wrong with the regular expression searched for (R_SEARCH_REGEX), in English; "" when it is valid. An expression that is not valid finds nothing. *>
+fn ZString TextEditor.get_search_error(self) @inline => (ZString)c::r_text_editor_get_search_error((c::Rid)self);
+
 <*
  Selects the next match after the selection (or the cursor),
  going on from the start of the text after its end, and scrolls to it.
@@ -4980,8 +5017,9 @@ fn CInt TextEditor.get_match(self, CInt index, CInt* line, CInt* from_column, CI
 fn CInt TextEditor.select_match(self, CInt index) @inline => c::r_text_editor_select_match((c::Rid)self, index);
 
 <*
- Replaces the selected match by `replacement`, as one step of
- the history, then selects the next match. When the selection is not a
+ Replaces the selected match by `replacement` (where $1 is a
+ group of a regular expression: R_SEARCH_REGEX), as one step of the
+ history, then selects the next match. When the selection is not a
  match, only selects the next one (the user sees what will be replaced).
  Returns R_TRUE when something was replaced. As with
  Rtext_editor_insert_text, the changed callback is called.
@@ -5777,6 +5815,39 @@ fn CInt NodeGraph.get_link_input(self, CInt link) @inline => c::r_node_graph_get
 <* Returns The link that arrives at an input pin, or 0. *>
 fn CInt NodeGraph.get_input_link(self, CInt input_pin) @inline => c::r_node_graph_get_input_link((c::Rid)self, input_pin);
 
+<*
+ Adds a group: a titled frame behind the nodes, to say what a part
+ of the graph is for. Dragged by its title, it takes along the nodes and
+ the groups that are whole inside it; its corner resizes it. x, y: its
+ top-left corner on the canvas. Returns its number (never that of a
+ node), or 0.
+*>
+fn CInt NodeGraph.add_group(self, ZString title, float x, float y, float width, float height) @inline => c::r_node_graph_add_group((c::Rid)self, (char*)title, x, y, width, height);
+
+<* Removes a group; what it holds stays. *>
+fn void NodeGraph.remove_group(self, CInt group) @inline => c::r_node_graph_remove_group((c::Rid)self, group);
+
+fn CInt NodeGraph.get_group_count(self) @inline => c::r_node_graph_get_group_count((c::Rid)self);
+
+fn CInt NodeGraph.get_group(self, CInt index) @inline => c::r_node_graph_get_group((c::Rid)self, index);
+
+fn void NodeGraph.set_group_title(self, CInt group, ZString title) @inline => c::r_node_graph_set_group_title((c::Rid)self, group, (char*)title);
+
+fn ZString NodeGraph.get_group_title(self, CInt group) @inline => (ZString)c::r_node_graph_get_group_title((c::Rid)self, group);
+
+<* Moves or resizes a group alone: the nodes stay where they are. *>
+fn void NodeGraph.set_group_rect(self, CInt group, float x, float y, float width, float height) @inline => c::r_node_graph_set_group_rect((c::Rid)self, group, x, y, width, height);
+
+fn void NodeGraph.get_group_rect(self, CInt group, float* x, float* y, float* width, float* height) @inline => c::r_node_graph_get_group_rect((c::Rid)self, group, x, y, width, height);
+
+<* Color of the frame and of its title; a negative component restores the color of the look. *>
+fn void NodeGraph.set_group_color(self, CInt group, float r, float g, float b) @inline => c::r_node_graph_set_group_color((c::Rid)self, group, r, g, b);
+
+fn bool NodeGraph.is_group_selected(self, CInt group) @inline => c::r_node_graph_is_group_selected((c::Rid)self, group) != 0;
+
+<* The group under a point of the widget (x, y as in the events), the smallest of several, or 0 (a menu for a group). *>
+fn CInt NodeGraph.get_group_at(self, float x, float y) @inline => c::r_node_graph_get_group_at((c::Rid)self, x, y);
+
 <* What the middle of the widget shows: a point of the canvas, and how large (1 = one unit per logical unit). *>
 fn void NodeGraph.set_view(self, float center_x, float center_y, float zoom) @inline => c::r_node_graph_set_view((c::Rid)self, center_x, center_y, zoom);
 
@@ -5792,6 +5863,16 @@ fn void NodeGraph.frame_all(self) @inline => c::r_node_graph_frame_all((c::Rid)s
 
 <* R_FALSE hides the grid of dots (shown by default). *>
 fn void NodeGraph.set_grid_visible(self, bool visible) @inline => c::r_node_graph_set_grid_visible((c::Rid)self, (CInt)visible);
+
+<*
+ R_TRUE shows the whole graph, small, in the bottom right corner
+ (Minimap="true" in XML; hidden by default): its nodes in their colors,
+ and a frame around what the widget shows. A press there brings the
+ view, a drag moves it. A graph too small for it does not show it.
+*>
+fn void NodeGraph.set_minimap(self, bool visible) @inline => c::r_node_graph_set_minimap((c::Rid)self, (CInt)visible);
+
+fn CInt NodeGraph.get_minimap(self) @inline => c::r_node_graph_get_minimap((c::Rid)self);
 
 <*
  The pulses of light that run along the links, from output to
@@ -5838,6 +5919,16 @@ fn void NodeGraph.set_selection_callback(self, NodeGraphItemCallback callback, v
  links: the application decides whether nodes can be deleted.
 *>
 fn void NodeGraph.set_removed_callback(self, NodeGraphItemCallback callback, void* user_data) @inline => c::r_node_graph_set_removed_callback((c::Rid)self, (c::RNodeGraphItemCallback)callback, user_data);
+
+<* Called for each group the user moved or resized, when the button is released; the nodes that moved with it are told as usual. *>
+fn void NodeGraph.set_group_changed_callback(self, NodeGraphItemCallback callback, void* user_data) @inline => c::r_node_graph_set_group_changed_callback((c::Rid)self, (c::RNodeGraphItemCallback)callback, user_data);
+
+<*
+ Called when the user deletes a selected group (the Delete key),
+ before it is removed. Without this callback the Delete key leaves the
+ groups.
+*>
+fn void NodeGraph.set_group_removed_callback(self, NodeGraphItemCallback callback, void* user_data) @inline => c::r_node_graph_set_group_removed_callback((c::Rid)self, (c::RNodeGraphItemCallback)callback, user_data);
 
 <* Called when the user double-clicks a node (to open what it stands for). *>
 fn void NodeGraph.set_activated_callback(self, NodeGraphItemCallback callback, void* user_data) @inline => c::r_node_graph_set_activated_callback((c::Rid)self, (c::RNodeGraphItemCallback)callback, user_data);
@@ -7706,6 +7797,100 @@ fn void VideoView.set_fullscreen(self, CInt fullscreen) @inline => c::r_video_vi
 
 fn bool VideoView.is_fullscreen(self) @inline => c::r_video_view_is_fullscreen((c::Rid)self) != 0;
 
+// ---- LottieView
+
+typedef LottieView = inline Widget;
+
+<* A LottieView with no animation; it plays the one it is given (Rlottie_view_load_file). *>
+fn LottieView lottie_view_create() @inline => (LottieView)c::r_lottie_view_create();
+
+<*
+ Loads a Lottie file (.json) and plays it from its start unless
+ autoplay is off. XML: Source (relative to the XML file).
+ Returns R_FALSE when it cannot be read or is not a Lottie animation (Rlottie_view_get_error); the view is then empty.
+*>
+fn bool LottieView.load_file(self, ZString path) @inline => c::r_lottie_view_load_file((c::Rid)self, (char*)path) != 0;
+
+<* Loads a Lottie animation held in memory (the JSON text, `size` bytes). @return R_FALSE as Rlottie_view_load_file. *>
+fn bool LottieView.load_data(self, void* data, usz size) @inline => c::r_lottie_view_load_data((c::Rid)self, data, size) != 0;
+
+<* R_TRUE when the view holds an animation. *>
+fn bool LottieView.is_loaded(self) @inline => c::r_lottie_view_is_loaded((c::Rid)self) != 0;
+
+<* Returns Why the last load failed (with the byte of the JSON where it went wrong), or "". *>
+fn ZString LottieView.get_error(self) @inline => (ZString)c::r_lottie_view_get_error((c::Rid)self);
+
+<* Returns The name the file gives the animation ("nm"), or "". *>
+fn ZString LottieView.get_name(self) @inline => (ZString)c::r_lottie_view_get_name((c::Rid)self);
+
+<* Plays from the frame it is on (from the start of its segment again when it had completed). *>
+fn void LottieView.play(self) @inline => c::r_lottie_view_play((c::Rid)self);
+
+<* Stops on the frame it is on. *>
+fn void LottieView.pause(self) @inline => c::r_lottie_view_pause((c::Rid)self);
+
+<* Stops and goes back to the start of its segment (its end, played backwards). *>
+fn void LottieView.stop(self) @inline => c::r_lottie_view_stop((c::Rid)self);
+
+fn bool LottieView.is_playing(self) @inline => c::r_lottie_view_is_playing((c::Rid)self) != 0;
+
+<* R_FALSE: an animation loaded waits for Rlottie_view_play (default R_TRUE). XML: AutoPlay. *>
+fn void LottieView.set_autoplay(self, CInt autoplay) @inline => c::r_lottie_view_set_autoplay((c::Rid)self, autoplay);
+
+<* Shows a frame (from 0 to Rlottie_view_get_frame_count; fractions allowed), playing on from it if it plays. XML: Frame. *>
+fn void LottieView.set_frame(self, double frame) @inline => c::r_lottie_view_set_frame((c::Rid)self, frame);
+
+fn double LottieView.get_frame(self) @inline => c::r_lottie_view_get_frame((c::Rid)self);
+
+<* Shows the frame at `progress` (0..1) of its segment. XML: Progress. *>
+fn void LottieView.set_progress(self, double progress) @inline => c::r_lottie_view_set_progress((c::Rid)self, progress);
+
+fn double LottieView.get_progress(self) @inline => c::r_lottie_view_get_progress((c::Rid)self);
+
+<* R_TRUE (the default): it starts its segment again when it reaches its end; R_FALSE: it stops there. XML: Loop. *>
+fn void LottieView.set_loop(self, CInt loop) @inline => c::r_lottie_view_set_loop((c::Rid)self, loop);
+
+fn CInt LottieView.get_loop(self) @inline => c::r_lottie_view_get_loop((c::Rid)self);
+
+<* Speed of the playback (1: as the file says, 2: twice as fast, negative: backwards). XML: Speed. *>
+fn void LottieView.set_speed(self, float speed) @inline => c::r_lottie_view_set_speed((c::Rid)self, speed);
+
+fn float LottieView.get_speed(self) @inline => c::r_lottie_view_get_speed((c::Rid)self);
+
+<*
+ Plays only the frames from `from_frame` to `to_frame` (an intro,
+ then a loop of its middle). `to_frame` <= `from_frame` plays the whole
+ animation again. XML: Segment="from, to".
+*>
+fn void LottieView.set_segment(self, double from_frame, double to_frame) @inline => c::r_lottie_view_set_segment((c::Rid)self, from_frame, to_frame);
+
+fn void LottieView.get_segment(self, double* from_frame, double* to_frame) @inline => c::r_lottie_view_get_segment((c::Rid)self, from_frame, to_frame);
+
+<* Returns The frames of the animation (its end frame); 0 without an animation. *>
+fn double LottieView.get_frame_count(self) @inline => c::r_lottie_view_get_frame_count((c::Rid)self);
+
+<* Returns The frames per second of the animation. *>
+fn float LottieView.get_frame_rate(self) @inline => c::r_lottie_view_get_frame_rate((c::Rid)self);
+
+<* Returns The seconds one play of the whole animation lasts at speed 1. *>
+fn double LottieView.get_duration(self) @inline => c::r_lottie_view_get_duration((c::Rid)self);
+
+<* The size of the animation, in its units (the size the view asks for unless it is given one). *>
+fn void LottieView.get_size(self, float* width, float* height) @inline => c::r_lottie_view_get_size((c::Rid)self, width, height);
+
+<* How the animation fits the view (default R_STRETCH_FIT), as an Image. XML: Stretch. *>
+fn void LottieView.set_stretch(self, Stretch stretch) @inline => c::r_lottie_view_set_stretch((c::Rid)self, (c::RStretch)stretch);
+
+fn void LottieView.set_callback(self, LottieCallback callback, void* user_data) @inline => c::r_lottie_view_set_callback((c::Rid)self, (c::RLottieCallback)callback, user_data);
+
+<*
+ Draws a frame of its animation into tightly packed RGBA8 pixels,
+ fitted in `width` x `height` (at most 4096 each), whatever the view
+ shows: a texture of the application, a test.
+ Returns The pixels, to release with Rpixels_free; NULL without an animation.
+*>
+fn char* LottieView.render(self, double frame, CInt width, CInt height) @inline => c::r_lottie_view_render((c::Rid)self, frame, width, height);
+
 // ---- Window
 
 typedef Window = inline Id;
@@ -9519,6 +9704,21 @@ fn void set_layout_direction(Direction direction) @inline => c::r_set_layout_dir
 
 <* The direction the windows use now: R_DIRECTION_LTR or _RTL. *>
 fn Direction get_layout_direction() @inline => (Direction)c::r_get_layout_direction();
+
+<*
+ Draws a frame of a Lottie animation held in memory into tightly
+ packed RGBA8 pixels, fitted in `width` x `height`, without a widget.
+ Thread-safe.
+ Returns The pixels, to release with Rpixels_free; NULL when the data is not a Lottie animation.
+*>
+alias lottie_render = c::r_lottie_render;
+
+<*
+ Reads what a Lottie animation held in memory is: its size, its
+ frames per second and its frames. Each pointer may be NULL. Thread-safe.
+ Returns R_FALSE when the data is not a Lottie animation.
+*>
+fn bool lottie_get_info(void* data, usz size, float* width, float* height, float* frame_rate, double* frame_count) @inline => c::r_lottie_get_info(data, size, width, height, frame_rate, frame_count) != 0;
 
 <* R_TRUE when the system has a spell checker that Raven can use. *>
 alias spell_is_supported = c::r_spell_is_supported;

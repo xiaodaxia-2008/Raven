@@ -502,6 +502,7 @@ typedef enum RWidgetType {
 	R_WIDGET_TREE_TABLE = 570,
 	R_WIDGET_RICH_TEXT_EDITOR = 571,
 	R_WIDGET_VIDEO_VIEW = 572,
+	R_WIDGET_LOTTIE_VIEW = 573,
 } RWidgetType;
 typedef enum RHAlign {
 	R_HALIGN_FILL = 576,
@@ -685,6 +686,10 @@ typedef enum RMediaEvent {
 	R_MEDIA_EVENT_ENDED = 3291,
 	R_MEDIA_EVENT_ERROR = 3292,
 } RMediaEvent;
+typedef enum RLottieEvent {
+	R_LOTTIE_COMPLETE = 3712,
+	R_LOTTIE_LOOP = 3713,
+} RLottieEvent;
 typedef enum RTableSelectionMode {
 	R_TABLE_SELECTION_SINGLE = 3008,
 	R_TABLE_SELECTION_MULTIPLE = 3009,
@@ -734,6 +739,7 @@ typedef enum RToken {
 typedef enum RSearchFlags {
 	R_SEARCH_MATCH_CASE = 1,
 	R_SEARCH_WHOLE_WORD = 2,
+	R_SEARCH_REGEX = 4,
 } RSearchFlags;
 typedef enum RMarkerKind {
 	R_MARKER_ERROR = 848,
@@ -1090,6 +1096,7 @@ typedef void (*RButtonClickedCallback)(Rid button, void* user_data);
 typedef void (*RCheckboxChangedCallback)(Rid checkbox, int checked, void* user_data);
 typedef void (*RSliderChangedCallback)(Rid slider, float value, void* user_data);
 typedef void (*RImageFinishedCallback)(Rid image, void* user_data);
+typedef void (*RLottieCallback)(Rid view, RLottieEvent event, void* user_data);
 typedef void (*RTextChangedCallback)(Rid text_input, const char* text, void* user_data);
 typedef void (*RSpinBoxChangedCallback)(Rid spin_box, double value, void* user_data);
 typedef void (*RComboBoxChangedCallback)(Rid combo_box, int index, void* user_data);
@@ -1972,6 +1979,8 @@ void Rlabel_set_markdown(Rid label, int enabled);
 int Rlabel_get_markdown(Rid label);
 void Rlabel_set_mermaid(Rid label, int enabled);
 int Rlabel_get_mermaid(Rid label);
+void Rlabel_set_code_copy(Rid label, int enabled);
+int Rlabel_get_code_copy(Rid label);
 void Rlabel_set_link_callback(Rid label, RLabelLinkCallback callback, void* user_data);
 const char* Rlabel_get_plain_text(Rid label);
 void Rlabel_set_selectable(Rid label, int selectable);
@@ -2018,6 +2027,36 @@ int Rimage_get_frame(Rid image);
 void Rimage_set_loop_count(Rid image, int count);
 int Rimage_get_loop_count(Rid image);
 void Rimage_set_finished_callback(Rid image, RImageFinishedCallback callback, void* user_data);
+Rid Rlottie_view_create(void);
+int Rlottie_view_load_file(Rid view, const char* path);
+int Rlottie_view_load_data(Rid view, const void* data, size_t size);
+int Rlottie_view_is_loaded(Rid view);
+const char* Rlottie_view_get_error(Rid view);
+const char* Rlottie_view_get_name(Rid view);
+void Rlottie_view_play(Rid view);
+void Rlottie_view_pause(Rid view);
+void Rlottie_view_stop(Rid view);
+int Rlottie_view_is_playing(Rid view);
+void Rlottie_view_set_autoplay(Rid view, int autoplay);
+void Rlottie_view_set_frame(Rid view, double frame);
+double Rlottie_view_get_frame(Rid view);
+void Rlottie_view_set_progress(Rid view, double progress);
+double Rlottie_view_get_progress(Rid view);
+void Rlottie_view_set_loop(Rid view, int loop);
+int Rlottie_view_get_loop(Rid view);
+void Rlottie_view_set_speed(Rid view, float speed);
+float Rlottie_view_get_speed(Rid view);
+void Rlottie_view_set_segment(Rid view, double from_frame, double to_frame);
+void Rlottie_view_get_segment(Rid view, double* from_frame, double* to_frame);
+double Rlottie_view_get_frame_count(Rid view);
+float Rlottie_view_get_frame_rate(Rid view);
+double Rlottie_view_get_duration(Rid view);
+void Rlottie_view_get_size(Rid view, float* width, float* height);
+void Rlottie_view_set_stretch(Rid view, RStretch stretch);
+void Rlottie_view_set_callback(Rid view, RLottieCallback callback, void* user_data);
+uint8_t* Rlottie_view_render(Rid view, double frame, int width, int height);
+uint8_t* Rlottie_render(const void* data, size_t size, double frame, int width, int height);
+int Rlottie_get_info(const void* data, size_t size, float* width, float* height, float* frame_rate, double* frame_count);
 void Rtext_input_set_text(Rid text_input, const char* text);
 const char* Rtext_input_get_text(Rid text_input);
 void Rtext_input_set_placeholder(Rid text_input, const char* text);
@@ -2667,6 +2706,7 @@ void Rtext_editor_set_hover_callback(Rid editor, RTextEditorHoverCallback callba
 void Rtext_editor_set_search(Rid editor, const char* query, Ruint flags);
 const char* Rtext_editor_get_search(Rid editor);
 Ruint Rtext_editor_get_search_flags(Rid editor);
+const char* Rtext_editor_get_search_error(Rid editor);
 int Rtext_editor_find_next(Rid editor);
 int Rtext_editor_find_previous(Rid editor);
 int Rtext_editor_get_match_count(Rid editor);
@@ -2907,12 +2947,25 @@ int Rnode_graph_get_link(Rid graph, int index);
 int Rnode_graph_get_link_output(Rid graph, int link);
 int Rnode_graph_get_link_input(Rid graph, int link);
 int Rnode_graph_get_input_link(Rid graph, int input_pin);
+int Rnode_graph_add_group(Rid graph, const char* title, float x, float y, float width, float height);
+void Rnode_graph_remove_group(Rid graph, int group);
+int Rnode_graph_get_group_count(Rid graph);
+int Rnode_graph_get_group(Rid graph, int index);
+void Rnode_graph_set_group_title(Rid graph, int group, const char* title);
+const char* Rnode_graph_get_group_title(Rid graph, int group);
+void Rnode_graph_set_group_rect(Rid graph, int group, float x, float y, float width, float height);
+void Rnode_graph_get_group_rect(Rid graph, int group, float* x, float* y, float* width, float* height);
+void Rnode_graph_set_group_color(Rid graph, int group, float r, float g, float b);
+int Rnode_graph_is_group_selected(Rid graph, int group);
+int Rnode_graph_get_group_at(Rid graph, float x, float y);
 void Rnode_graph_set_view(Rid graph, float center_x, float center_y, float zoom);
 void Rnode_graph_get_view(Rid graph, float* center_x, float* center_y, float* zoom);
 void Rnode_graph_to_canvas(Rid graph, float x, float y, float* canvas_x, float* canvas_y);
 void Rnode_graph_from_canvas(Rid graph, float canvas_x, float canvas_y, float* x, float* y);
 void Rnode_graph_frame_all(Rid graph);
 void Rnode_graph_set_grid_visible(Rid graph, int visible);
+void Rnode_graph_set_minimap(Rid graph, int visible);
+int Rnode_graph_get_minimap(Rid graph);
 void Rnode_graph_set_flow_visible(Rid graph, int visible);
 void Rnode_graph_set_read_only(Rid graph, int read_only);
 void Rnode_graph_set_preset(Rid graph, RVisualPreset preset);
@@ -2928,6 +2981,8 @@ void Rnode_graph_set_unlinked_callback(Rid graph, RNodeGraphItemCallback callbac
 void Rnode_graph_set_moved_callback(Rid graph, RNodeGraphItemCallback callback, void* user_data);
 void Rnode_graph_set_selection_callback(Rid graph, RNodeGraphItemCallback callback, void* user_data);
 void Rnode_graph_set_removed_callback(Rid graph, RNodeGraphItemCallback callback, void* user_data);
+void Rnode_graph_set_group_changed_callback(Rid graph, RNodeGraphItemCallback callback, void* user_data);
+void Rnode_graph_set_group_removed_callback(Rid graph, RNodeGraphItemCallback callback, void* user_data);
 void Rnode_graph_set_activated_callback(Rid graph, RNodeGraphItemCallback callback, void* user_data);
 void Rnode_graph_set_context_callback(Rid graph, RNodeGraphContextCallback callback, void* user_data);
 void Rnode_graph_set_canvas_activated_callback(Rid graph, RNodeGraphPointCallback callback, void* user_data);

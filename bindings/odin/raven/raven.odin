@@ -772,6 +772,8 @@ R_WIDGET_TREE_TABLE :: 0x023A
 R_WIDGET_RICH_TEXT_EDITOR :: 0x023B
 // The picture of a media player, with controls (raven_controls.h, VIDEO AND SOUND).
 R_WIDGET_VIDEO_VIEW :: 0x023C
+// A Lottie animation (Bodymovin JSON from After Effects or LottieFiles), played (raven_controls.h).
+R_WIDGET_LOTTIE_VIEW :: 0x023D
 
 RHAlign :: i32
 R_HALIGN_FILL :: 0x0240
@@ -1059,6 +1061,13 @@ R_MEDIA_EVENT_ENDED :: 0x0CDB
 // It cannot be played: a missing file, a format the system does not read... (Rmedia_player_get_error).
 R_MEDIA_EVENT_ERROR :: 0x0CDC
 
+// What happened to the playback of a LottieView (RLottieCallback).
+RLottieEvent :: i32
+// It played to the end of its segment (to its start, played backwards) and stopped there.
+R_LOTTIE_COMPLETE :: 0x0E80
+// It reached the end of its segment and starts it again (Loop).
+R_LOTTIE_LOOP :: 0x0E81
+
 // How the rows of a Table are selected (Rtable_set_selection_mode).
 RTableSelectionMode :: i32
 // One row at a time (the default).
@@ -1145,6 +1154,13 @@ RSearchFlags :: i32
 R_SEARCH_MATCH_CASE :: 1
 // A match is a whole word: "for" does not find the start of "format".
 R_SEARCH_WHOLE_WORD :: 2
+// The query is a regular expression: . [a-z] [^a-z] \d \w \s \b ^ $
+// (...) (?:...) a|b * + ? {n,m}, and lazy with a ? after. No back
+// reference inside the expression and no look-around: in exchange, the
+// time of a search only grows with the text, whatever the expression.
+// A match is never empty. In the replacement, $1 to $9 are the groups,
+// $0 the whole match, $$ a dollar, \n a line break, \t a tab.
+R_SEARCH_REGEX :: 4
 
 // What a marker says about the text it underlines.
 RMarkerKind :: i32
@@ -1686,6 +1702,9 @@ RCheckboxChangedCallback :: #type proc "c" (checkbox: Rid, checked: i32, user_da
 RSliderChangedCallback :: #type proc "c" (slider: Rid, value: f32, user_data: rawptr)
 // Called when the animation stops after its last play (at the next frame), before the action of the image.
 RImageFinishedCallback :: #type proc "c" (image: Rid, user_data: rawptr)
+// Called at the next frame when the animation completes (then the
+// action of the view is fired) and each time it loops.
+RLottieCallback :: #type proc "c" (view: Rid, event: RLottieEvent, user_data: rawptr)
 RTextChangedCallback :: #type proc "c" (text_input: Rid, text: cstring, user_data: rawptr)
 RSpinBoxChangedCallback :: #type proc "c" (spin_box: Rid, value: f64, user_data: rawptr)
 RComboBoxChangedCallback :: #type proc "c" (combo_box: Rid, index: i32, user_data: rawptr)
@@ -3878,6 +3897,11 @@ foreign lib {
 	// they are shown as code. A diagram wider than the label is scaled down.
 	Rlabel_set_mermaid :: proc(label: Rid, enabled: i32) ---
 	Rlabel_get_mermaid :: proc(label: Rid) -> i32 ---
+	// Markdown: shows a floating copy button in the top-right corner
+	// of fenced code blocks (on by default; CodeCopy="false" in XML turns it
+	// off). Clicking it copies the raw code of the block to the clipboard.
+	Rlabel_set_code_copy :: proc(label: Rid, enabled: i32) ---
+	Rlabel_get_code_copy :: proc(label: Rid) -> i32 ---
 	Rlabel_set_link_callback :: proc(label: Rid, callback: RLabelLinkCallback, user_data: rawptr) ---
 	// The text of a Markdown label without its marks, as a reader sees it. Valid until the next call.
 	Rlabel_get_plain_text :: proc(label: Rid) -> cstring ---
@@ -3961,6 +3985,71 @@ foreign lib {
 	// Returns: The plays of the animation (0: forever), the file's unless it was set.
 	Rimage_get_loop_count :: proc(image: Rid) -> i32 ---
 	Rimage_set_finished_callback :: proc(image: Rid, callback: RImageFinishedCallback, user_data: rawptr) ---
+	// A LottieView with no animation; it plays the one it is given (Rlottie_view_load_file).
+	Rlottie_view_create :: proc() -> Rid ---
+	// Loads a Lottie file (.json) and plays it from its start unless
+	// autoplay is off. XML: Source (relative to the XML file).
+	// Returns: R_FALSE when it cannot be read or is not a Lottie animation (Rlottie_view_get_error); the view is then empty.
+	Rlottie_view_load_file :: proc(view: Rid, path: cstring) -> i32 ---
+	// Loads a Lottie animation held in memory (the JSON text, `size` bytes). Returns: R_FALSE as Rlottie_view_load_file.
+	Rlottie_view_load_data :: proc(view: Rid, data: rawptr, size: uint) -> i32 ---
+	// R_TRUE when the view holds an animation.
+	Rlottie_view_is_loaded :: proc(view: Rid) -> i32 ---
+	// Returns: Why the last load failed (with the byte of the JSON where it went wrong), or "".
+	Rlottie_view_get_error :: proc(view: Rid) -> cstring ---
+	// Returns: The name the file gives the animation ("nm"), or "".
+	Rlottie_view_get_name :: proc(view: Rid) -> cstring ---
+	// Plays from the frame it is on (from the start of its segment again when it had completed).
+	Rlottie_view_play :: proc(view: Rid) ---
+	// Stops on the frame it is on.
+	Rlottie_view_pause :: proc(view: Rid) ---
+	// Stops and goes back to the start of its segment (its end, played backwards).
+	Rlottie_view_stop :: proc(view: Rid) ---
+	Rlottie_view_is_playing :: proc(view: Rid) -> i32 ---
+	// R_FALSE: an animation loaded waits for Rlottie_view_play (default R_TRUE). XML: AutoPlay.
+	Rlottie_view_set_autoplay :: proc(view: Rid, autoplay: i32) ---
+	// Shows a frame (from 0 to Rlottie_view_get_frame_count; fractions allowed), playing on from it if it plays. XML: Frame.
+	Rlottie_view_set_frame :: proc(view: Rid, frame: f64) ---
+	Rlottie_view_get_frame :: proc(view: Rid) -> f64 ---
+	// Shows the frame at `progress` (0..1) of its segment. XML: Progress.
+	Rlottie_view_set_progress :: proc(view: Rid, progress: f64) ---
+	Rlottie_view_get_progress :: proc(view: Rid) -> f64 ---
+	// R_TRUE (the default): it starts its segment again when it reaches its end; R_FALSE: it stops there. XML: Loop.
+	Rlottie_view_set_loop :: proc(view: Rid, loop: i32) ---
+	Rlottie_view_get_loop :: proc(view: Rid) -> i32 ---
+	// Speed of the playback (1: as the file says, 2: twice as fast, negative: backwards). XML: Speed.
+	Rlottie_view_set_speed :: proc(view: Rid, speed: f32) ---
+	Rlottie_view_get_speed :: proc(view: Rid) -> f32 ---
+	// Plays only the frames from `from_frame` to `to_frame` (an intro,
+	// then a loop of its middle). `to_frame` <= `from_frame` plays the whole
+	// animation again. XML: Segment="from, to".
+	Rlottie_view_set_segment :: proc(view: Rid, from_frame: f64, to_frame: f64) ---
+	Rlottie_view_get_segment :: proc(view: Rid, from_frame: ^f64, to_frame: ^f64) ---
+	// Returns: The frames of the animation (its end frame); 0 without an animation.
+	Rlottie_view_get_frame_count :: proc(view: Rid) -> f64 ---
+	// Returns: The frames per second of the animation.
+	Rlottie_view_get_frame_rate :: proc(view: Rid) -> f32 ---
+	// Returns: The seconds one play of the whole animation lasts at speed 1.
+	Rlottie_view_get_duration :: proc(view: Rid) -> f64 ---
+	// The size of the animation, in its units (the size the view asks for unless it is given one).
+	Rlottie_view_get_size :: proc(view: Rid, width: ^f32, height: ^f32) ---
+	// How the animation fits the view (default R_STRETCH_FIT), as an Image. XML: Stretch.
+	Rlottie_view_set_stretch :: proc(view: Rid, stretch: RStretch) ---
+	Rlottie_view_set_callback :: proc(view: Rid, callback: RLottieCallback, user_data: rawptr) ---
+	// Draws a frame of its animation into tightly packed RGBA8 pixels,
+	// fitted in `width` x `height` (at most 4096 each), whatever the view
+	// shows: a texture of the application, a test.
+	// Returns: The pixels, to release with Rpixels_free; NULL without an animation.
+	Rlottie_view_render :: proc(view: Rid, frame: f64, width: i32, height: i32) -> [^]u8 ---
+	// Draws a frame of a Lottie animation held in memory into tightly
+	// packed RGBA8 pixels, fitted in `width` x `height`, without a widget.
+	// Thread-safe.
+	// Returns: The pixels, to release with Rpixels_free; NULL when the data is not a Lottie animation.
+	Rlottie_render :: proc(data: rawptr, size: uint, frame: f64, width: i32, height: i32) -> [^]u8 ---
+	// Reads what a Lottie animation held in memory is: its size, its
+	// frames per second and its frames. Each pointer may be NULL. Thread-safe.
+	// Returns: R_FALSE when the data is not a Lottie animation.
+	Rlottie_get_info :: proc(data: rawptr, size: uint, width: ^f32, height: ^f32, frame_rate: ^f32, frame_count: ^f64) -> i32 ---
 	Rtext_input_set_text :: proc(text_input: Rid, text: cstring) ---
 	Rtext_input_get_text :: proc(text_input: Rid) -> cstring ---
 	// Dimmed text shown while the input is empty.
@@ -5236,6 +5325,8 @@ foreign lib {
 	Rtext_editor_get_search :: proc(editor: Rid) -> cstring ---
 	// Returns: The RSearchFlags of the search.
 	Rtext_editor_get_search_flags :: proc(editor: Rid) -> u32 ---
+	// Returns: What is wrong with the regular expression searched for (R_SEARCH_REGEX), in English; "" when it is valid. An expression that is not valid finds nothing.
+	Rtext_editor_get_search_error :: proc(editor: Rid) -> cstring ---
 	// Selects the next match after the selection (or the cursor),
 	// going on from the start of the text after its end, and scrolls to it.
 	// Returns R_FALSE when the text has no match.
@@ -5251,8 +5342,9 @@ foreign lib {
 	Rtext_editor_get_match :: proc(editor: Rid, index: i32, line: ^i32, from_column: ^i32, to_column: ^i32) -> i32 ---
 	// Selects a match by its index and scrolls to it. Returns R_FALSE when `index` is out of range.
 	Rtext_editor_select_match :: proc(editor: Rid, index: i32) -> i32 ---
-	// Replaces the selected match by `replacement`, as one step of
-	// the history, then selects the next match. When the selection is not a
+	// Replaces the selected match by `replacement` (where $1 is a
+	// group of a regular expression: R_SEARCH_REGEX), as one step of the
+	// history, then selects the next match. When the selection is not a
 	// match, only selects the next one (the user sees what will be replaced).
 	// Returns R_TRUE when something was replaced. As with
 	// Rtext_editor_insert_text, the changed callback is called.
@@ -5787,6 +5879,26 @@ foreign lib {
 	Rnode_graph_get_link_input :: proc(graph: Rid, link: i32) -> i32 ---
 	// Returns: The link that arrives at an input pin, or 0.
 	Rnode_graph_get_input_link :: proc(graph: Rid, input_pin: i32) -> i32 ---
+	// Adds a group: a titled frame behind the nodes, to say what a part
+	// of the graph is for. Dragged by its title, it takes along the nodes and
+	// the groups that are whole inside it; its corner resizes it. x, y: its
+	// top-left corner on the canvas. Returns its number (never that of a
+	// node), or 0.
+	Rnode_graph_add_group :: proc(graph: Rid, title: cstring, x: f32, y: f32, width: f32, height: f32) -> i32 ---
+	// Removes a group; what it holds stays.
+	Rnode_graph_remove_group :: proc(graph: Rid, group: i32) ---
+	Rnode_graph_get_group_count :: proc(graph: Rid) -> i32 ---
+	Rnode_graph_get_group :: proc(graph: Rid, index: i32) -> i32 ---
+	Rnode_graph_set_group_title :: proc(graph: Rid, group: i32, title: cstring) ---
+	Rnode_graph_get_group_title :: proc(graph: Rid, group: i32) -> cstring ---
+	// Moves or resizes a group alone: the nodes stay where they are.
+	Rnode_graph_set_group_rect :: proc(graph: Rid, group: i32, x: f32, y: f32, width: f32, height: f32) ---
+	Rnode_graph_get_group_rect :: proc(graph: Rid, group: i32, x: ^f32, y: ^f32, width: ^f32, height: ^f32) ---
+	// Color of the frame and of its title; a negative component restores the color of the look.
+	Rnode_graph_set_group_color :: proc(graph: Rid, group: i32, r: f32, g: f32, b: f32) ---
+	Rnode_graph_is_group_selected :: proc(graph: Rid, group: i32) -> i32 ---
+	// The group under a point of the widget (x, y as in the events), the smallest of several, or 0 (a menu for a group).
+	Rnode_graph_get_group_at :: proc(graph: Rid, x: f32, y: f32) -> i32 ---
 	// What the middle of the widget shows: a point of the canvas, and how large (1 = one unit per logical unit).
 	Rnode_graph_set_view :: proc(graph: Rid, center_x: f32, center_y: f32, zoom: f32) ---
 	Rnode_graph_get_view :: proc(graph: Rid, center_x: ^f32, center_y: ^f32, zoom: ^f32) ---
@@ -5797,6 +5909,12 @@ foreign lib {
 	Rnode_graph_frame_all :: proc(graph: Rid) ---
 	// R_FALSE hides the grid of dots (shown by default).
 	Rnode_graph_set_grid_visible :: proc(graph: Rid, visible: i32) ---
+	// R_TRUE shows the whole graph, small, in the bottom right corner
+	// (Minimap="true" in XML; hidden by default): its nodes in their colors,
+	// and a frame around what the widget shows. A press there brings the
+	// view, a drag moves it. A graph too small for it does not show it.
+	Rnode_graph_set_minimap :: proc(graph: Rid, visible: i32) ---
+	Rnode_graph_get_minimap :: proc(graph: Rid) -> i32 ---
 	// The pulses of light that run along the links, from output to
 	// input. By default they run while the pointer is over the graph, and
 	// the window rests the rest of the time. R_TRUE makes them run all the
@@ -5824,6 +5942,12 @@ foreign lib {
 	// it is removed. Without this callback the Delete key only removes
 	// links: the application decides whether nodes can be deleted.
 	Rnode_graph_set_removed_callback :: proc(graph: Rid, callback: RNodeGraphItemCallback, user_data: rawptr) ---
+	// Called for each group the user moved or resized, when the button is released; the nodes that moved with it are told as usual.
+	Rnode_graph_set_group_changed_callback :: proc(graph: Rid, callback: RNodeGraphItemCallback, user_data: rawptr) ---
+	// Called when the user deletes a selected group (the Delete key),
+	// before it is removed. Without this callback the Delete key leaves the
+	// groups.
+	Rnode_graph_set_group_removed_callback :: proc(graph: Rid, callback: RNodeGraphItemCallback, user_data: rawptr) ---
 	// Called when the user double-clicks a node (to open what it stands for).
 	Rnode_graph_set_activated_callback :: proc(graph: Rid, callback: RNodeGraphItemCallback, user_data: rawptr) ---
 	Rnode_graph_set_context_callback :: proc(graph: Rid, callback: RNodeGraphContextCallback, user_data: rawptr) ---

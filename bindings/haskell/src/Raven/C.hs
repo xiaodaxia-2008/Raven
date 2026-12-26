@@ -1244,6 +1244,9 @@ pattern R_WIDGET_RICH_TEXT_EDITOR = RWidgetType 571
 -- | The picture of a media player, with controls (raven_controls.h, VIDEO AND SOUND).
 pattern R_WIDGET_VIDEO_VIEW :: RWidgetType
 pattern R_WIDGET_VIDEO_VIEW = RWidgetType 572
+-- | A Lottie animation (Bodymovin JSON from After Effects or LottieFiles), played (raven_controls.h).
+pattern R_WIDGET_LOTTIE_VIEW :: RWidgetType
+pattern R_WIDGET_LOTTIE_VIEW = RWidgetType 573
 
 newtype RHAlign = RHAlign CInt
     deriving newtype (Eq, Ord, Show, Num, Bits, Storable)
@@ -1713,6 +1716,17 @@ pattern R_MEDIA_EVENT_ENDED = RMediaEvent 3291
 pattern R_MEDIA_EVENT_ERROR :: RMediaEvent
 pattern R_MEDIA_EVENT_ERROR = RMediaEvent 3292
 
+-- | What happened to the playback of a LottieView (RLottieCallback).
+newtype RLottieEvent = RLottieEvent CInt
+    deriving newtype (Eq, Ord, Show, Num, Bits, Storable)
+
+-- | It played to the end of its segment (to its start, played backwards) and stopped there.
+pattern R_LOTTIE_COMPLETE :: RLottieEvent
+pattern R_LOTTIE_COMPLETE = RLottieEvent 3712
+-- | It reached the end of its segment and starts it again (Loop).
+pattern R_LOTTIE_LOOP :: RLottieEvent
+pattern R_LOTTIE_LOOP = RLottieEvent 3713
+
 -- | How the rows of a Table are selected (Rtable_set_selection_mode).
 newtype RTableSelectionMode = RTableSelectionMode CInt
     deriving newtype (Eq, Ord, Show, Num, Bits, Storable)
@@ -1849,6 +1863,14 @@ pattern R_SEARCH_MATCH_CASE = RSearchFlags 1
 -- | A match is a whole word: "for" does not find the start of "format".
 pattern R_SEARCH_WHOLE_WORD :: RSearchFlags
 pattern R_SEARCH_WHOLE_WORD = RSearchFlags 2
+-- | The query is a regular expression: . [a-z] [^a-z] \d \w \s \b ^ $
+-- (...) (?:...) a|b * + ? {n,m}, and lazy with a ? after. No back
+-- reference inside the expression and no look-around: in exchange, the
+-- time of a search only grows with the text, whatever the expression.
+-- A match is never empty. In the replacement, $1 to $9 are the groups,
+-- $0 the whole match, $$ a dollar, \n a line break, \t a tab.
+pattern R_SEARCH_REGEX :: RSearchFlags
+pattern R_SEARCH_REGEX = RSearchFlags 4
 
 -- | What a marker says about the text it underlines.
 newtype RMarkerKind = RMarkerKind CInt
@@ -2825,6 +2847,14 @@ type RImageFinishedCallback = FunPtr (Rid -> Ptr () -> IO ())
 -- | Makes a 'RImageFinishedCallback' of a Haskell function; free it with 'freeHaskellFunPtr' once the library
 -- no longer calls it.
 foreign import ccall "wrapper" mkRImageFinishedCallback :: (Rid -> Ptr () -> IO ()) -> IO RImageFinishedCallback
+
+-- | Called at the next frame when the animation completes (then the
+-- action of the view is fired) and each time it loops.
+type RLottieCallback = FunPtr (Rid -> RLottieEvent -> Ptr () -> IO ())
+
+-- | Makes a 'RLottieCallback' of a Haskell function; free it with 'freeHaskellFunPtr' once the library
+-- no longer calls it.
+foreign import ccall "wrapper" mkRLottieCallback :: (Rid -> RLottieEvent -> Ptr () -> IO ()) -> IO RLottieCallback
 
 type RTextChangedCallback = FunPtr (Rid -> CString -> Ptr () -> IO ())
 
@@ -6818,6 +6848,13 @@ foreign import ccall safe "Rlabel_set_mermaid" rlabel_set_mermaid :: Rid -> CInt
 
 foreign import ccall safe "Rlabel_get_mermaid" rlabel_get_mermaid :: Rid -> IO CInt
 
+-- | Markdown: shows a floating copy button in the top-right corner
+-- of fenced code blocks (on by default; CodeCopy="false" in XML turns it
+-- off). Clicking it copies the raw code of the block to the clipboard.
+foreign import ccall safe "Rlabel_set_code_copy" rlabel_set_code_copy :: Rid -> CInt -> IO ()
+
+foreign import ccall safe "Rlabel_get_code_copy" rlabel_get_code_copy :: Rid -> IO CInt
+
 foreign import ccall safe "Rlabel_set_link_callback" rlabel_set_link_callback :: Rid -> RLabelLinkCallback -> Ptr () -> IO ()
 
 -- | The text of a Markdown label without its marks, as a reader sees it. Valid until the next call.
@@ -6946,6 +6983,101 @@ foreign import ccall safe "Rimage_set_loop_count" rimage_set_loop_count :: Rid -
 foreign import ccall safe "Rimage_get_loop_count" rimage_get_loop_count :: Rid -> IO CInt
 
 foreign import ccall safe "Rimage_set_finished_callback" rimage_set_finished_callback :: Rid -> RImageFinishedCallback -> Ptr () -> IO ()
+
+-- | A LottieView with no animation; it plays the one it is given (Rlottie_view_load_file).
+foreign import ccall safe "Rlottie_view_create" rlottie_view_create :: IO Rid
+
+-- | Loads a Lottie file (.json) and plays it from its start unless
+-- autoplay is off. XML: Source (relative to the XML file).
+-- Returns: R_FALSE when it cannot be read or is not a Lottie animation (Rlottie_view_get_error); the view is then empty.
+foreign import ccall safe "Rlottie_view_load_file" rlottie_view_load_file :: Rid -> CString -> IO CInt
+
+-- | Loads a Lottie animation held in memory (the JSON text, `size` bytes). Returns: R_FALSE as Rlottie_view_load_file.
+foreign import ccall safe "Rlottie_view_load_data" rlottie_view_load_data :: Rid -> Ptr () -> CSize -> IO CInt
+
+-- | R_TRUE when the view holds an animation.
+foreign import ccall safe "Rlottie_view_is_loaded" rlottie_view_is_loaded :: Rid -> IO CInt
+
+-- | Returns: Why the last load failed (with the byte of the JSON where it went wrong), or "".
+foreign import ccall safe "Rlottie_view_get_error" rlottie_view_get_error :: Rid -> IO CString
+
+-- | Returns: The name the file gives the animation ("nm"), or "".
+foreign import ccall safe "Rlottie_view_get_name" rlottie_view_get_name :: Rid -> IO CString
+
+-- | Plays from the frame it is on (from the start of its segment again when it had completed).
+foreign import ccall safe "Rlottie_view_play" rlottie_view_play :: Rid -> IO ()
+
+-- | Stops on the frame it is on.
+foreign import ccall safe "Rlottie_view_pause" rlottie_view_pause :: Rid -> IO ()
+
+-- | Stops and goes back to the start of its segment (its end, played backwards).
+foreign import ccall safe "Rlottie_view_stop" rlottie_view_stop :: Rid -> IO ()
+
+foreign import ccall safe "Rlottie_view_is_playing" rlottie_view_is_playing :: Rid -> IO CInt
+
+-- | R_FALSE: an animation loaded waits for Rlottie_view_play (default R_TRUE). XML: AutoPlay.
+foreign import ccall safe "Rlottie_view_set_autoplay" rlottie_view_set_autoplay :: Rid -> CInt -> IO ()
+
+-- | Shows a frame (from 0 to Rlottie_view_get_frame_count; fractions allowed), playing on from it if it plays. XML: Frame.
+foreign import ccall safe "Rlottie_view_set_frame" rlottie_view_set_frame :: Rid -> CDouble -> IO ()
+
+foreign import ccall safe "Rlottie_view_get_frame" rlottie_view_get_frame :: Rid -> IO CDouble
+
+-- | Shows the frame at `progress` (0..1) of its segment. XML: Progress.
+foreign import ccall safe "Rlottie_view_set_progress" rlottie_view_set_progress :: Rid -> CDouble -> IO ()
+
+foreign import ccall safe "Rlottie_view_get_progress" rlottie_view_get_progress :: Rid -> IO CDouble
+
+-- | R_TRUE (the default): it starts its segment again when it reaches its end; R_FALSE: it stops there. XML: Loop.
+foreign import ccall safe "Rlottie_view_set_loop" rlottie_view_set_loop :: Rid -> CInt -> IO ()
+
+foreign import ccall safe "Rlottie_view_get_loop" rlottie_view_get_loop :: Rid -> IO CInt
+
+-- | Speed of the playback (1: as the file says, 2: twice as fast, negative: backwards). XML: Speed.
+foreign import ccall safe "Rlottie_view_set_speed" rlottie_view_set_speed :: Rid -> CFloat -> IO ()
+
+foreign import ccall safe "Rlottie_view_get_speed" rlottie_view_get_speed :: Rid -> IO CFloat
+
+-- | Plays only the frames from `from_frame` to `to_frame` (an intro,
+-- then a loop of its middle). `to_frame` <= `from_frame` plays the whole
+-- animation again. XML: Segment="from, to".
+foreign import ccall safe "Rlottie_view_set_segment" rlottie_view_set_segment :: Rid -> CDouble -> CDouble -> IO ()
+
+foreign import ccall safe "Rlottie_view_get_segment" rlottie_view_get_segment :: Rid -> Ptr CDouble -> Ptr CDouble -> IO ()
+
+-- | Returns: The frames of the animation (its end frame); 0 without an animation.
+foreign import ccall safe "Rlottie_view_get_frame_count" rlottie_view_get_frame_count :: Rid -> IO CDouble
+
+-- | Returns: The frames per second of the animation.
+foreign import ccall safe "Rlottie_view_get_frame_rate" rlottie_view_get_frame_rate :: Rid -> IO CFloat
+
+-- | Returns: The seconds one play of the whole animation lasts at speed 1.
+foreign import ccall safe "Rlottie_view_get_duration" rlottie_view_get_duration :: Rid -> IO CDouble
+
+-- | The size of the animation, in its units (the size the view asks for unless it is given one).
+foreign import ccall safe "Rlottie_view_get_size" rlottie_view_get_size :: Rid -> Ptr CFloat -> Ptr CFloat -> IO ()
+
+-- | How the animation fits the view (default R_STRETCH_FIT), as an Image. XML: Stretch.
+foreign import ccall safe "Rlottie_view_set_stretch" rlottie_view_set_stretch :: Rid -> RStretch -> IO ()
+
+foreign import ccall safe "Rlottie_view_set_callback" rlottie_view_set_callback :: Rid -> RLottieCallback -> Ptr () -> IO ()
+
+-- | Draws a frame of its animation into tightly packed RGBA8 pixels,
+-- fitted in `width` x `height` (at most 4096 each), whatever the view
+-- shows: a texture of the application, a test.
+-- Returns: The pixels, to release with Rpixels_free; NULL without an animation.
+foreign import ccall safe "Rlottie_view_render" rlottie_view_render :: Rid -> CDouble -> CInt -> CInt -> IO (Ptr Word8)
+
+-- | Draws a frame of a Lottie animation held in memory into tightly
+-- packed RGBA8 pixels, fitted in `width` x `height`, without a widget.
+-- Thread-safe.
+-- Returns: The pixels, to release with Rpixels_free; NULL when the data is not a Lottie animation.
+foreign import ccall safe "Rlottie_render" rlottie_render :: Ptr () -> CSize -> CDouble -> CInt -> CInt -> IO (Ptr Word8)
+
+-- | Reads what a Lottie animation held in memory is: its size, its
+-- frames per second and its frames. Each pointer may be NULL. Thread-safe.
+-- Returns: R_FALSE when the data is not a Lottie animation.
+foreign import ccall safe "Rlottie_get_info" rlottie_get_info :: Ptr () -> CSize -> Ptr CFloat -> Ptr CFloat -> Ptr CFloat -> Ptr CDouble -> IO CInt
 
 foreign import ccall safe "Rtext_input_set_text" rtext_input_set_text :: Rid -> CString -> IO ()
 
@@ -8871,6 +9003,9 @@ foreign import ccall safe "Rtext_editor_get_search" rtext_editor_get_search :: R
 -- | Returns: The RSearchFlags of the search.
 foreign import ccall safe "Rtext_editor_get_search_flags" rtext_editor_get_search_flags :: Rid -> IO Word32
 
+-- | Returns: What is wrong with the regular expression searched for (R_SEARCH_REGEX), in English; "" when it is valid. An expression that is not valid finds nothing.
+foreign import ccall safe "Rtext_editor_get_search_error" rtext_editor_get_search_error :: Rid -> IO CString
+
 -- | Selects the next match after the selection (or the cursor),
 -- going on from the start of the text after its end, and scrolls to it.
 -- Returns R_FALSE when the text has no match.
@@ -8892,8 +9027,9 @@ foreign import ccall safe "Rtext_editor_get_match" rtext_editor_get_match :: Rid
 -- | Selects a match by its index and scrolls to it. Returns R_FALSE when `index` is out of range.
 foreign import ccall safe "Rtext_editor_select_match" rtext_editor_select_match :: Rid -> CInt -> IO CInt
 
--- | Replaces the selected match by `replacement`, as one step of
--- the history, then selects the next match. When the selection is not a
+-- | Replaces the selected match by `replacement` (where $1 is a
+-- group of a regular expression: R_SEARCH_REGEX), as one step of the
+-- history, then selects the next match. When the selection is not a
 -- match, only selects the next one (the user sees what will be replaced).
 -- Returns R_TRUE when something was replaced. As with
 -- Rtext_editor_insert_text, the changed callback is called.
@@ -9662,6 +9798,37 @@ foreign import ccall safe "Rnode_graph_get_link_input" rnode_graph_get_link_inpu
 -- | Returns: The link that arrives at an input pin, or 0.
 foreign import ccall safe "Rnode_graph_get_input_link" rnode_graph_get_input_link :: Rid -> CInt -> IO CInt
 
+-- | Adds a group: a titled frame behind the nodes, to say what a part
+-- of the graph is for. Dragged by its title, it takes along the nodes and
+-- the groups that are whole inside it; its corner resizes it. x, y: its
+-- top-left corner on the canvas. Returns its number (never that of a
+-- node), or 0.
+foreign import ccall safe "Rnode_graph_add_group" rnode_graph_add_group :: Rid -> CString -> CFloat -> CFloat -> CFloat -> CFloat -> IO CInt
+
+-- | Removes a group; what it holds stays.
+foreign import ccall safe "Rnode_graph_remove_group" rnode_graph_remove_group :: Rid -> CInt -> IO ()
+
+foreign import ccall safe "Rnode_graph_get_group_count" rnode_graph_get_group_count :: Rid -> IO CInt
+
+foreign import ccall safe "Rnode_graph_get_group" rnode_graph_get_group :: Rid -> CInt -> IO CInt
+
+foreign import ccall safe "Rnode_graph_set_group_title" rnode_graph_set_group_title :: Rid -> CInt -> CString -> IO ()
+
+foreign import ccall safe "Rnode_graph_get_group_title" rnode_graph_get_group_title :: Rid -> CInt -> IO CString
+
+-- | Moves or resizes a group alone: the nodes stay where they are.
+foreign import ccall safe "Rnode_graph_set_group_rect" rnode_graph_set_group_rect :: Rid -> CInt -> CFloat -> CFloat -> CFloat -> CFloat -> IO ()
+
+foreign import ccall safe "Rnode_graph_get_group_rect" rnode_graph_get_group_rect :: Rid -> CInt -> Ptr CFloat -> Ptr CFloat -> Ptr CFloat -> Ptr CFloat -> IO ()
+
+-- | Color of the frame and of its title; a negative component restores the color of the look.
+foreign import ccall safe "Rnode_graph_set_group_color" rnode_graph_set_group_color :: Rid -> CInt -> CFloat -> CFloat -> CFloat -> IO ()
+
+foreign import ccall safe "Rnode_graph_is_group_selected" rnode_graph_is_group_selected :: Rid -> CInt -> IO CInt
+
+-- | The group under a point of the widget (x, y as in the events), the smallest of several, or 0 (a menu for a group).
+foreign import ccall safe "Rnode_graph_get_group_at" rnode_graph_get_group_at :: Rid -> CFloat -> CFloat -> IO CInt
+
 -- | What the middle of the widget shows: a point of the canvas, and how large (1 = one unit per logical unit).
 foreign import ccall safe "Rnode_graph_set_view" rnode_graph_set_view :: Rid -> CFloat -> CFloat -> CFloat -> IO ()
 
@@ -9677,6 +9844,14 @@ foreign import ccall safe "Rnode_graph_frame_all" rnode_graph_frame_all :: Rid -
 
 -- | R_FALSE hides the grid of dots (shown by default).
 foreign import ccall safe "Rnode_graph_set_grid_visible" rnode_graph_set_grid_visible :: Rid -> CInt -> IO ()
+
+-- | R_TRUE shows the whole graph, small, in the bottom right corner
+-- (Minimap="true" in XML; hidden by default): its nodes in their colors,
+-- and a frame around what the widget shows. A press there brings the
+-- view, a drag moves it. A graph too small for it does not show it.
+foreign import ccall safe "Rnode_graph_set_minimap" rnode_graph_set_minimap :: Rid -> CInt -> IO ()
+
+foreign import ccall safe "Rnode_graph_get_minimap" rnode_graph_get_minimap :: Rid -> IO CInt
 
 -- | The pulses of light that run along the links, from output to
 -- input. By default they run while the pointer is over the graph, and
@@ -9719,6 +9894,14 @@ foreign import ccall safe "Rnode_graph_set_selection_callback" rnode_graph_set_s
 -- it is removed. Without this callback the Delete key only removes
 -- links: the application decides whether nodes can be deleted.
 foreign import ccall safe "Rnode_graph_set_removed_callback" rnode_graph_set_removed_callback :: Rid -> RNodeGraphItemCallback -> Ptr () -> IO ()
+
+-- | Called for each group the user moved or resized, when the button is released; the nodes that moved with it are told as usual.
+foreign import ccall safe "Rnode_graph_set_group_changed_callback" rnode_graph_set_group_changed_callback :: Rid -> RNodeGraphItemCallback -> Ptr () -> IO ()
+
+-- | Called when the user deletes a selected group (the Delete key),
+-- before it is removed. Without this callback the Delete key leaves the
+-- groups.
+foreign import ccall safe "Rnode_graph_set_group_removed_callback" rnode_graph_set_group_removed_callback :: Rid -> RNodeGraphItemCallback -> Ptr () -> IO ()
 
 -- | Called when the user double-clicks a node (to open what it stands for).
 foreign import ccall safe "Rnode_graph_set_activated_callback" rnode_graph_set_activated_callback :: Rid -> RNodeGraphItemCallback -> Ptr () -> IO ()
