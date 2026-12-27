@@ -594,7 +594,9 @@ static float rvn_table_text_progress(const char* text) {
 }
 
 static int rvn_table_is_check(const rvn_table_t* table, int column) {
-	return column >= 0 && column < (int)table->column_count && table->columns[column].kind == R_TABLE_COLUMN_CHECK;
+	return column >= 0 && column < (int)table->column_count &&
+		(table->columns[column].kind == R_TABLE_COLUMN_CHECK ||
+		 table->columns[column].kind == R_TABLE_COLUMN_EYE);
 }
 
 /* A check box the user may toggle. */
@@ -605,10 +607,13 @@ static int rvn_table_is_toggle(const rvn_table_t* table, int column) {
 /* The user toggles a check box: the application is asked, as for an edited text. */
 static void rvn_table_toggle_cell(rvn_widget_t* widget, int row, int column) {
 	rvn_table_t* table = (rvn_table_t*)widget;
+	const char* cur;
 	const char* text;
 	char* before;
 	int accepted = R_TRUE;
 	if (row < 0 || row >= rvn_table_count(table) || !rvn_table_is_check(table, column)) return;
+	cur = rvn_table_cell(table, row, column);
+	if (table->columns[column].kind == R_TABLE_COLUMN_EYE && (!cur || !cur[0])) return;
 	if (table->editing && !rvn_table_commit_edit(widget, R_TRUE)) return;
 	if (!rvn_widget_alive(widget)) return;
 	text = rvn_table_text_checked(rvn_table_cell(table, row, column)) ? "0" : "1";
@@ -878,7 +883,8 @@ static int rvn_table_compare_keys(const void* a, const void* b) {
 
 void rvn_table_sort_key(const rvn_table_t* table, int column, const char* text, rvn_table_sort_key_t* key) {
 	key->text = text ? text : "";
-	if (table->columns[column].kind == R_TABLE_COLUMN_CHECK) {
+	if (table->columns[column].kind == R_TABLE_COLUMN_CHECK ||
+	    table->columns[column].kind == R_TABLE_COLUMN_EYE) {
 		/* unchecked before checked, whatever the texts say it with */
 		key->is_number = R_TRUE;
 		key->number = rvn_table_text_checked(key->text);
@@ -1002,6 +1008,30 @@ static void rvn_table_paint_check(rvn_widget_t* widget, RPainter* painter, rvn_r
 	}
 	rvn_paint_box(painter, box, 3.0f, checked ? accent : off, checked ? 0.0f : rvn_maxf(border, 1.0f), outline);
 	if (checked) rvn_paint_icon(painter, RVN_ICON_CHECK, box.x + size * 0.5f, box.y + size * 0.5f, size * 0.55f, rvn_widget_color(widget, R_COLOR_ACCENT_TEXT));
+}
+
+/* A visibility eye icon in a cell; empty text draws nothing. */
+static void rvn_table_paint_eye(rvn_widget_t* widget, RPainter* painter, rvn_rect_t cell, float align, const char* text, rvn_color_t fg) {
+	float size;
+	rvn_rect_t box;
+	int visible;
+	rvn_color_t ink;
+	Rid icon = R_INVALID_ID;
+	if (!text || !text[0]) return;
+	size = rvn_minf(16.0f, cell.h - 4.0f);
+	if (size < 6.0f) return;
+	box = rvn_rect(floorf(cell.x + (cell.w - size) * align), floorf(cell.y + (cell.h - size) * 0.5f), size, size);
+	visible = rvn_table_text_checked(text);
+	ink = rvn_color_fade(fg, visible ? 0.88f : 0.35f);
+	if (!painter->enabled) ink = rvn_color_fade(ink, 0.45f);
+#if defined(RAVEN_WITH_SVG)
+	icon = Ricon_get(visible ? "eye" : "eye-off");
+#endif
+	if (icon != R_INVALID_ID) {
+		rvn_paint_image(painter, box, icon, NULL, rvn_icon_tint(icon, R_FALSE, ink, rvn_hex(0xFFFFFF, 255)), 0.0f);
+	} else {
+		rvn_table_paint_check(widget, painter, cell, align, visible);
+	}
 }
 
 /* Rough lightness of a color, 0..1. */
@@ -1163,6 +1193,8 @@ static void rvn_table_paint(rvn_widget_t* widget, RPainter* painter) {
 				rvn_paint_push_clip(painter, rvn_rect_intersect(cell, rvn_rect(from, y, rvn_maxf(0.0f, to - from), row)));
 				if (column->kind == R_TABLE_COLUMN_CHECK) {
 					rvn_table_paint_check(widget, painter, cell, column->align, rvn_table_text_checked(rvn_table_cell(table, i, (int)c)));
+				} else if (column->kind == R_TABLE_COLUMN_EYE) {
+					rvn_table_paint_eye(widget, painter, cell, column->align, rvn_table_cell(table, i, (int)c), color);
 				} else if (column->kind == R_TABLE_COLUMN_PROGRESS) {
 					float value = rvn_table_text_progress(rvn_table_cell(table, i, (int)c));
 					if (value >= 0.0f) rvn_table_paint_progress(widget, painter, cell, value, !platform && rvn_table_is_selected(table, i) ? selection : 0);
@@ -1702,6 +1734,7 @@ static int rvn_table_xml_child(rvn_widget_t* widget, const rvn_xml_node_t* node)
 			if (rvn_stricmp(value, "Text") == 0) rvn_table_set_kind(widget, index, R_TABLE_COLUMN_TEXT);
 			else if (rvn_stricmp(value, "Check") == 0 || rvn_stricmp(value, "CheckBox") == 0) rvn_table_set_kind(widget, index, R_TABLE_COLUMN_CHECK);
 			else if (rvn_stricmp(value, "Progress") == 0 || rvn_stricmp(value, "ProgressBar") == 0) rvn_table_set_kind(widget, index, R_TABLE_COLUMN_PROGRESS);
+			else if (rvn_stricmp(value, "Eye") == 0 || rvn_stricmp(value, "Visibility") == 0) rvn_table_set_kind(widget, index, R_TABLE_COLUMN_EYE);
 			else return R_FALSE;
 		}
 		value = rvn_xml_attribute(node, "Fill");
@@ -1745,12 +1778,14 @@ static void rvn_table_set_kind(rvn_widget_t* widget, int column, int kind) {
 	if (kind == R_TABLE_COLUMN_TEXT) kind = 0;
 	if (col->kind == kind) return;
 	col->kind = kind;
-	if (kind == R_TABLE_COLUMN_CHECK) {
+	if (kind == R_TABLE_COLUMN_CHECK || kind == R_TABLE_COLUMN_EYE) {
 		col->editable = R_TRUE;
 		col->align = 0.5f;
 	}
 	/* (an open editor on it would type in a check box) */
-	if (table->editing && table->edit_column == column && kind == R_TABLE_COLUMN_CHECK) rvn_table_close_editor(widget, R_TRUE);
+	if (table->editing && table->edit_column == column &&
+	    (kind == R_TABLE_COLUMN_CHECK || kind == R_TABLE_COLUMN_EYE))
+		rvn_table_close_editor(widget, R_TRUE);
 	rvn_a11y_structure_changed();
 	rvn_widget_invalidate_paint(widget);
 }
@@ -1765,6 +1800,10 @@ const char* rvn_table_accessible_cell(rvn_widget_t* widget, int row, int column)
 		case R_TABLE_COLUMN_CHECK:
 			if (rvn_table_text_checked(cell)) return Rtr_exists("Raven.Checked") ? Rtr("Raven.Checked") : "checked";
 			return Rtr_exists("Raven.NotChecked") ? Rtr("Raven.NotChecked") : "not checked";
+		case R_TABLE_COLUMN_EYE:
+			if (!cell || !cell[0]) return "";
+			if (rvn_table_text_checked(cell)) return Rtr_exists("Raven.Checked") ? Rtr("Raven.Checked") : "visible";
+			return Rtr_exists("Raven.NotChecked") ? Rtr("Raven.NotChecked") : "hidden";
 		case R_TABLE_COLUMN_PROGRESS:
 			value = rvn_table_text_progress(cell);
 			if (value < 0.0f) return cell;
@@ -2435,7 +2474,8 @@ void Rtable_set_column_kind(Rid id, int column, RTableColumnKind kind) {
 	RVN_TABLE_WIDGET(widget, id, RVN_NOTHING);
 	rvn_table_t* table = (rvn_table_t*)widget;
 	RVN_TABLE_COLUMN(table, column, "Rtable_set_column_kind", RVN_NOTHING)
-	if (kind != R_TABLE_COLUMN_TEXT && kind != R_TABLE_COLUMN_CHECK && kind != R_TABLE_COLUMN_PROGRESS) {
+	if (kind != R_TABLE_COLUMN_TEXT && kind != R_TABLE_COLUMN_CHECK &&
+	    kind != R_TABLE_COLUMN_PROGRESS && kind != R_TABLE_COLUMN_EYE) {
 		rvn_error(R_ERROR_INVALID_VALUE, R_SEVERITY_ERROR, "Rtable_set_column_kind: invalid kind %d", (int)kind);
 		return;
 	}

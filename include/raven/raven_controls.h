@@ -1137,7 +1137,12 @@ extern "C" {
 		 */
 		R_TABLE_COLUMN_CHECK,
 		/** A progress bar, from a number 0..1 or a percentage ("45%"); an empty cell shows nothing. */
-		R_TABLE_COLUMN_PROGRESS
+		R_TABLE_COLUMN_PROGRESS,
+		/**
+		 * A visibility eye toggle ("eye" when "1"/"true"/"yes", "eye-off" when "0"/"false"/"no",
+		 * blank and non-toggleable when empty). Toggles "1" or "0" on click or Space.
+		 */
+		R_TABLE_COLUMN_EYE
 	}RTableColumnKind;
 
 	/**
