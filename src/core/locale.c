@@ -253,6 +253,7 @@ static int rvn_locale_attribute_is_text(const char* name) {
 	};
 	size_t i;
 	if (rvn_strnicmp(name, "On", 2) == 0 && name[2] >= 'A' && name[2] <= 'Z') return R_FALSE;
+	if (rvn_stricmp(name, "Slot.Title") == 0) return R_TRUE;
 	if (strchr(name, '.')) return R_FALSE; /* Slot.*, Color.*, Metric.* */
 	for (i = 0; i < RVN_COUNT_OF(names); i++)
 		if (rvn_stricmp(name, names[i]) == 0) return R_FALSE;
